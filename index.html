@@ -564,22 +564,38 @@
       <textarea class="vnote ${note ? 'open' : ''}" placeholder="Write a note — it is saved in this browser">${esc(note)}</textarea></div>`;
   };
   // ---------- audio: Arabic recitation and English reading ----------
-  let audio = null, playing = null;
+  let audio = null, playing = null, chain = null;   // chain: set when audio is started from the ☰ Verses list — it then runs on to the next verse
   const pad3 = x => String(x).padStart(3, '0');
   const setBtn = (b, on, kind) => { if (!b || !b.isConnected) return; b.innerHTML = on ? svg(kind === 'play' ? 'pause' : 'stop') : svg(kind === 'play' ? 'play' : 'speak') + (kind === 'en' ? '<span class="lbl">EN</span>' : ''); b.classList.toggle('on', on); };
   function stopAll(){
+    chain = null;
     if (audio) { const a = audio; audio = null; a.onpause = a.onended = a.onerror = null; a.pause(); }
     if ('speechSynthesis' in window) speechSynthesis.cancel();
     if (playing) { setBtn(playing.b, false, playing.kind); const en = playing.card.querySelector('.en'); if (en) { en.classList.remove('speaking'); if (en.dataset.plain) { en.innerHTML = en.dataset.plain; delete en.dataset.plain; } } }
     playing = null;
   }
   const note = (card, html) => { const old = card.querySelector('.vaudio'); if (old) old.remove(); card.querySelector('.vbar, .rbar').insertAdjacentHTML('afterend', `<div class="vaudio">${html}</div>`); };
+  // a clip ended by itself: in the Verses list, carry on with the next verse (same kind of audio) until the list ends
+  function finishClip(){
+    const p = playing, ch = chain; stopAll();
+    if (!ch || !p || !p.card.isConnected || !p.card.classList.contains('row')) return;
+    let nx = p.card.nextElementSibling; while (nx && !(nx.classList.contains('row') && nx.offsetParent !== null)) nx = nx.nextElementSibling;
+    if (nx) startRow(nx, ch.kind);
+  }
+  function startRow(card, a){
+    const b = card.querySelector(`.vb[data-a="${a}"]`); if (!b) return;
+    const [sid, n] = card.dataset.k.split(':').map(Number), v = verseOf(sid, n);
+    card.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    stopAll(); chain = { kind: a };
+    if (a === 'play') playArabic(card, b, sid, n); else readEnglish(card, b, sid, n, v);
+  }
   function playFile(card, b, kind, url, onFail){
     const a = new Audio(url); audio = a; playing = { card, b, kind }; setBtn(b, true, kind);
     if (kind === 'en') card.querySelector('.en').classList.add('speaking');
     a.playbackRate = kind === 'en' ? speed() : 1;
-    a.onended = a.onpause = () => { if (audio === a) stopAll(); };
-    let failed = false; const fail = () => { if (failed || audio !== a) return; failed = true; stopAll(); onFail(); };
+    a.onended = () => { if (audio === a) finishClip(); };
+    a.onpause = () => { if (audio === a && !a.ended) stopAll(); };
+    let failed = false; const fail = () => { if (failed || audio !== a) return; failed = true; const ch = chain; stopAll(); chain = ch; onFail(); if (!playing) chain = null; };
     a.onerror = fail; a.play().catch(fail);
   }
   function playArabic(card, b, sid, n){
@@ -625,7 +641,7 @@
       const u = new SpeechSynthesisUtterance(c.replace(/[\[\]˹˺]/g, '')); if (vc) { u.voice = vc; u.lang = vc.lang; } else u.lang = 'en-GB';
       u.rate = 0.95 * speed(); u.pitch = 1;
       u.onstart = () => { if (playing && playing.card === card) { const before = chunks.slice(0, i).join(''); en.innerHTML = enText(before) + '<span class="said">' + enText(c) + '</span>' + enText(chunks.slice(i + 1).join('')); } };
-      u.onend = u.onerror = () => { if (++done === chunks.length && playing && playing.card === card && playing.kind === 'en') stopAll(); };
+      u.onend = u.onerror = () => { if (++done === chunks.length && playing && playing.card === card && playing.kind === 'en') finishClip(); };
       speechSynthesis.speak(u);
     });
     return true;
@@ -681,7 +697,7 @@
     e.stopPropagation();
     const card = b.closest('.row'), [sid, n] = card.dataset.k.split(':').map(Number), v = verseOf(sid, n), a = b.dataset.a;
     if (playing && playing.card === card && playing.kind === a) { stopAll(); return; }
-    stopAll();
+    stopAll(); chain = { kind: a };      // started from the list: keep going verse after verse
     if (a === 'play') playArabic(card, b, sid, n); else readEnglish(card, b, sid, n, v);
   });
   pop.addEventListener('click', e => {
