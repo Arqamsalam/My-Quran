@@ -236,7 +236,21 @@
   #drawer{position:fixed;top:var(--barh);right:0;bottom:0;z-index:35;width:min(460px,100vw);background:var(--panel);border-left:1px solid var(--line);
           transform:translateX(100%);transition:transform .2s;display:flex;flex-direction:column;box-shadow:-16px 0 40px var(--shadow)}
   #drawer.open{transform:none}
-  #drawer .ah{padding:12px 14px;border-bottom:1px solid var(--line)}
+  #drawer .ah{padding:12px 40px 12px 14px;border-bottom:1px solid var(--line)}
+  .dclose{position:absolute;top:9px;right:9px;z-index:3;width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--gold2);font-size:14px;line-height:1;cursor:pointer}
+  .dclose:hover{background:var(--line)}
+  /* drag handle: grab it and pull the panel toward the screen edge to close it */
+  .grip{position:sticky;top:0;z-index:6;display:flex;align-items:center;justify-content:center;height:20px;flex:none;cursor:grab;touch-action:none;background:inherit;border-radius:inherit;user-select:none;-webkit-user-select:none}
+  .grip i{display:block;width:44px;height:5px;border-radius:3px;background:var(--gripc,#8e8573);opacity:.65;transition:opacity .15s,width .15s}
+  .grip:hover i,.grip.on i{opacity:1;width:56px}
+  .grip.on{cursor:grabbing}
+  #wtip .grip{position:relative;background:transparent;margin:-12px auto 2px;width:150px;--gripc:var(--wmut)}
+  #pop .grip{background:var(--pbg);margin-bottom:-4px}
+  #settings .grip{position:static;margin:-6px 0 6px;background:transparent}
+  #drawer .grip-v{position:absolute;left:0;top:0;bottom:0;width:20px;height:auto;z-index:4;background:transparent}
+  #drawer .grip-v i{width:5px;height:56px}
+  #drawer .grip-v:hover i,#drawer .grip-v.on i{width:5px;height:76px}
+  @media (max-width:760px){ #drawer .grip-v{width:22px} }
   #drawer h2{margin:0;font-family:Cinzel,serif;font-size:16px;color:var(--gold2)}
   #drawer p{margin:4px 0 0;font-size:12.5px;color:var(--muted)}
   #drawer .warn{display:block;margin-top:6px;color:var(--warn)}
@@ -402,6 +416,7 @@
   <button class="ibtn only-poster" id="btnList" title="Verse list for this poster">☰<span class="hide-sm">Verses</span></button>
 </div>
 <div id="settings">
+  <div class="grip" title="Drag toward the edge to close"><i></i></div>
   <div class="rowc"><span>Appearance</span>
     <div class="seg" id="lookMode"><button data-v="day">☀ Day</button><button data-v="night">☾ Night</button><button data-v="auto">Auto</button></div></div>
   <div class="rowc"><span>Translation</span>
@@ -430,6 +445,8 @@
 <div id="fsToast" aria-live="polite"></div>
 <div id="zoom" role="group" aria-label="Zoom"><button id="zOut" title="Zoom out (−)" aria-label="Zoom out">−</button><button id="zLvl" title="Fit to screen (0)">Fit</button><button id="zIn" title="Zoom in (+)" aria-label="Zoom in">+</button></div>
 <aside id="drawer">
+  <div class="grip grip-v" title="Drag to the right to close"><i></i></div>
+  <button class="dclose" id="dclose" title="Close" aria-label="Close panel">✕</button>
   <div class="ah"><h2 id="ptitle"></h2><p id="pmeta"></p><div class="tiles" id="tiles"></div></div>
   <div class="dtabs"><button data-d="list" class="on">Verses</button><button data-d="vocab">Vocabulary</button><button data-d="facts">Fact-check</button></div>
   <div id="lbar"><span>🔊 English reading speed</span><div class="seg speedSeg"><button data-s="1">1×</button><button data-s="1.25">1.25×</button><button data-s="1.5">1.5×</button></div></div>
@@ -1396,6 +1413,70 @@
   }, { passive: true });
   mainEl.addEventListener('touchcancel', () => { if (sw) { sw = null; resetStage(); } }, { passive: true });
   mainEl.addEventListener('click', e => { if (swiped) { e.stopPropagation(); e.preventDefault(); } }, true);
+
+  // ---------- drag handles: pull any open panel toward the screen edge to close it ----------
+  // Panels that are re-rendered (popup, word card) get their handle put back by an observer.
+  function closeDrawerNow(){ const d = $('#drawer'); d.classList.remove('open'); $('#btnList').classList.remove('on'); $('#btnFacts').classList.remove('on'); }
+  const closers = {
+    drawer: closeDrawerNow,
+    pop: () => { if (tour) endTour(); else hidePop(true); },
+    wtip: () => hideWord(true),
+    settings: () => { $('#settings').classList.remove('open'); $('#btnSet').classList.remove('on'); }
+  };
+  $('#dclose').onclick = e => { e.stopPropagation(); closeDrawerNow(); };
+  function wireGrip(g, el, key){
+    let st0 = null;
+    const free = key !== 'drawer';
+    g.addEventListener('pointerdown', e => {
+      if (e.button) return;
+      try { g.setPointerCapture(e.pointerId); } catch (_) {}
+      g.classList.add('on'); addEventListener('pointermove', move); addEventListener('pointerup', end); addEventListener('pointercancel', end);
+      st0 = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), dx: 0, dy: 0, w: el.getBoundingClientRect() };
+      el.style.transition = 'none'; e.stopPropagation();
+    });
+    const move = e => {
+      if (!st0 || e.pointerId !== st0.id) return;
+      let dx = e.clientX - st0.x, dy = e.clientY - st0.y;
+      if (!free) { dx = Math.max(0, dx); dy = 0; }
+      st0.dx = dx; st0.dy = dy; el.style.translate = `${dx}px ${dy}px`;
+      el.style.opacity = String(Math.max(.35, 1 - Math.hypot(dx, dy) / 700));
+    };
+    const end = e => {
+      if (!st0 || (e && e.pointerId !== st0.id)) return;
+      const s0 = st0; st0 = null; g.classList.remove('on');
+      try { g.releasePointerCapture(s0.id); } catch (_) {}
+      if (Math.hypot(s0.dx, s0.dy) > 4) { const stop = ev => { ev.stopPropagation(); ev.preventDefault(); }; addEventListener('click', stop, true); setTimeout(() => removeEventListener('click', stop, true), 350); }   // the lift of a drag is not a click
+      removeEventListener('pointermove', move); removeEventListener('pointerup', end); removeEventListener('pointercancel', end);
+      const dt = Math.max(1, performance.now() - s0.t), dist = Math.hypot(s0.dx, s0.dy), v = dist / dt;
+      const need = key === 'drawer' ? Math.min(120, s0.w.width * .25) : 80;
+      if (dist > need || (v > .6 && dist > 30)) {
+        // keep going in the direction it was pulled until it is off the screen, then close it for real
+        const L = Math.hypot(innerWidth, innerHeight), k = dist ? L / dist : 0;
+        el.style.transition = 'translate .18s ease-in, opacity .18s'; el.style.translate = `${s0.dx * k}px ${s0.dy * k}px`; el.style.opacity = '0';
+        setTimeout(() => {
+          el.style.visibility = 'hidden'; el.style.transition = 'none';
+          closers[key](); el.style.translate = ''; el.style.opacity = '';
+          void el.offsetWidth; el.style.transition = '';
+          setTimeout(() => { el.style.visibility = ''; }, 120);
+        }, 190);
+      } else {
+        el.style.transition = 'translate .2s ease-out, opacity .2s'; el.style.translate = ''; el.style.opacity = '';
+        setTimeout(() => { el.style.transition = ''; }, 220);
+      }
+    };
+    g.addEventListener('click', e => e.stopPropagation());
+  }
+  [['drawer', $('#drawer')], ['pop', pop], ['wtip', $('#wtip')], ['settings', $('#settings')]].forEach(([key, el]) => {
+    const ensure = () => {
+      let g = el.querySelector(':scope > .grip');
+      if (g) { if (key !== 'drawer' && el.firstElementChild !== g) el.insertBefore(g, el.firstChild); return; }
+      g = document.createElement('div'); g.className = 'grip'; g.title = 'Drag toward the edge of the screen to close'; g.innerHTML = '<i></i>';
+      el.insertBefore(g, el.firstChild); wireGrip(g, el, key);
+    };
+    if (key === 'drawer') wireGrip(el.querySelector('.grip-v'), el, 'drawer');
+    else if (key === 'settings') wireGrip(el.querySelector('.grip'), el, 'settings');
+    else { ensure(); new MutationObserver(() => { const f = el.firstElementChild; if (!f || !f.classList.contains('grip')) { ensure(); } }).observe(el, { childList: true }); }
+  });
 
   // ---------- progress ----------
   function syncDone(){
