@@ -375,6 +375,17 @@
   #facts{overflow:auto;flex:1;display:none;padding:4px 14px 20px}
   #drawer[data-tab="facts"] #facts{display:block} #drawer[data-tab="facts"] #list{display:none}
   #drawer[data-tab="vocab"] #vocab{display:block} #drawer[data-tab="vocab"] #list{display:none}
+  /* bookmarks: the surah's saved verses as full verse cards */
+  #bmarks{overflow:auto;flex:1;display:none;padding:2px 0 24px;background:var(--pbg);color:var(--ptext)}
+  #drawer[data-tab="bm"] #bmarks{display:block} #drawer[data-tab="bm"] #list{display:none}
+  #bmarks .bmintro,#bmarks .bmempty{margin:12px 16px 4px;font-size:13px;color:var(--muted);line-height:1.5}
+  #bmarks .bmempty{margin-top:22px}
+  #bmarks .bmhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-2px 0 6px}
+  #bmarks .bmhead b{font-size:14px;color:var(--gold2);font-variant-numeric:tabular-nums}
+  #bmarks .bmgo{border:1px solid var(--pline);background:none;color:var(--gold2);font-size:12px;padding:4px 10px;border-radius:999px;cursor:pointer}
+  #bmarks .bmgo:hover{background:var(--panel2)}
+  .dtabs{overflow-x:auto;scrollbar-width:none} .dtabs::-webkit-scrollbar{display:none}
+  .dtabs button{white-space:nowrap;flex:1 0 auto;padding:10px 9px}
   /* vocabulary (starred words) */
   #vocab{overflow:auto;flex:1;display:none;padding:4px 14px 24px}
   .vhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 0 6px;font-size:12.5px;color:var(--muted)}
@@ -451,11 +462,12 @@
   <div class="grip grip-v" title="Drag to the right to close"><i></i></div>
   <button class="dclose" id="dclose" title="Close" aria-label="Close panel">✕</button>
   <div class="ah"><h2 id="ptitle"></h2><p id="pmeta"></p><div class="tiles" id="tiles"></div></div>
-  <div class="dtabs"><button data-d="list" class="on">Verses</button><button data-d="vocab">Vocabulary</button><button data-d="facts">Fact-check</button></div>
+  <div class="dtabs"><button data-d="list" class="on">Verses</button><button data-d="vocab">Vocabulary</button><button data-d="bm">Bookmarks</button><button data-d="facts">Fact-check</button></div>
   <div id="lbar"><span>🔊 English reading speed</span><div class="seg speedSeg"><button data-s="1">1×</button><button data-s="1.25">1.25×</button><button data-s="1.5">1.5×</button></div></div>
   <div id="list"></div>
   <div id="facts"></div>
   <div id="vocab"></div>
+  <div id="bmarks"></div>
   <footer>Arabic: Uthmani (QuranEnc). English: <span class="transName">Saheeh International</span>. Urdu (Maududi) &amp; transliteration (Tanzil) via
     <a href="https://github.com/risan/quran-json">quran-json</a>. Hotspots hand-mapped in <code>parts*.js</code>.
     Word-by-word: meanings from quran.com, roots from the Quranic Arabic Corpus, root meanings from classical lexicons (Lane's, via Quran-Journey/roots).</footer>
@@ -539,6 +551,7 @@
     const d = $('#drawer'), same = d.classList.contains('open') && (d.dataset.tab || 'list') === tab;
     d.classList.toggle('open', !same); d.dataset.tab = tab; d.classList.toggle('facts', tab === 'facts');
     if (tab === 'vocab') renderVocab();
+    if (tab === 'bm') renderBm();
     document.querySelectorAll('.dtabs button').forEach(b => b.classList.toggle('on', b.dataset.d === tab));
     $('#btnList').classList.toggle('on', !same && tab === 'list'); $('#btnFacts').classList.toggle('on', !same && tab === 'facts');
   }
@@ -619,8 +632,9 @@
   // a clip ended by itself: in the Verses list, carry on with the next verse (same kind of audio) until the list ends
   function finishClip(){
     const p = playing, ch = chain; stopAll();
-    if (!ch || !p || !p.card.isConnected || !p.card.classList.contains('row')) return;
-    let nx = p.card.nextElementSibling; while (nx && !(nx.classList.contains('row') && nx.offsetParent !== null)) nx = nx.nextElementSibling;
+    const inBm = p && p.card.closest && p.card.closest('#bmarks'), cls = inBm ? 'verse' : 'row';
+    if (!ch || !p || !p.card.isConnected || !p.card.classList.contains(cls)) return;
+    let nx = p.card.nextElementSibling; while (nx && !(nx.classList.contains(cls) && nx.offsetParent !== null)) nx = nx.nextElementSibling;
     if (nx) startRow(nx, ch.kind);
   }
   function startRow(card, a){
@@ -737,21 +751,25 @@
     const b = e.target.closest('.vb'); if (!b) return;
     e.stopPropagation();
     const card = b.closest('.row'), [sid, n] = card.dataset.k.split(':').map(Number), v = verseOf(sid, n), a = b.dataset.a;
+    if (a === 'bm') return toggleBm(card.dataset.k);
     if (playing && playing.card === card && playing.kind === a) { stopAll(); return; }
     stopAll(); chain = { kind: a };      // started from the list: keep going verse after verse
     if (a === 'play') playArabic(card, b, sid, n); else readEnglish(card, b, sid, n, v);
   });
-  pop.addEventListener('click', e => {
-    const b = e.target.closest('.vb'); if (!b) { if (!e.target.closest('.vmenu')) pop.querySelectorAll('.vmenu.open').forEach(m => m.classList.remove('open')); return; }
+  // the verse cards' buttons — in the poster popup and in the Bookmarks tab
+  const verseClick = e => {
+    const box = e.currentTarget, go = e.target.closest('.bmgo');
+    if (go) { e.stopPropagation(); if (innerWidth <= 760) closeDrawerNow(); return gotoVerse(S, +go.dataset.go); }
+    const b = e.target.closest('.vb'); if (!b) { if (!e.target.closest('.vmenu')) box.querySelectorAll('.vmenu.open').forEach(m => m.classList.remove('open')); return; }
     e.stopPropagation();
     const card = b.closest('.verse'), k = card.dataset.k, [sid, n] = k.split(':').map(Number), v = verseOf(sid, n), a = b.dataset.a;
     if (a === 'play' || a === 'en') {
       if (playing && playing.card === card && playing.kind === a) { stopAll(); return; }
       stopAll();
+      if (box.id === 'bmarks') chain = { kind: a };      // in Bookmarks: carry on to the next bookmarked verse
       if (a === 'play') playArabic(card, b, sid, n); else readEnglish(card, b, sid, n, v);
     } else if (a === 'bm') {
-      if (st.bm[k]) delete st.bm[k]; else st.bm[k] = 1; save();
-      b.classList.toggle('on', !!st.bm[k]); b.title = st.bm[k] ? 'Remove bookmark' : 'Bookmark this verse';
+      toggleBm(k);
     } else if (a === 'copy') {
       copyText(`${v.ar} ﴿${toArabicNum(n)}﴾\n\n${v.en}\n— ${nameOf(sid)} ${k} · ${transName()}`).then(() => flash(b), () => flash(b, false));
     } else if (a === 'share') {
@@ -761,13 +779,37 @@
     } else if (a === 'note') {
       const t = card.querySelector('.vnote'); t.classList.toggle('open'); if (t.classList.contains('open')) t.focus();
     } else if (a === 'more') card.querySelector('.vmenu').classList.toggle('open');
-  });
-  pop.addEventListener('input', e => {
+  };
+  const verseInput = e => {
     const t = e.target.closest('.vnote'); if (!t) return;
     const card = t.closest('.verse'), k = card.dataset.k;
     if (t.value.trim()) st.notes[k] = t.value; else delete st.notes[k]; save();
-    card.querySelector('[data-a="note"]').classList.toggle('on', !!st.notes[k]);
-  });
+    document.querySelectorAll(`.verse[data-k="${k}"] [data-a="note"]`).forEach(x => x.classList.toggle('on', !!st.notes[k]));
+  };
+  pop.addEventListener('click', verseClick); pop.addEventListener('input', verseInput);
+  $('#bmarks').addEventListener('click', verseClick); $('#bmarks').addEventListener('input', verseInput);
+
+  // ---------- bookmarks ----------
+  // st.bm = { "surah:verse": 1 }. The same choice everywhere: popup, Verses list and the Bookmarks tab.
+  function toggleBm(k){
+    if (st.bm[k]) delete st.bm[k]; else st.bm[k] = 1; save();
+    document.querySelectorAll('.vb[data-a="bm"]').forEach(b => { const c = b.closest('[data-k]');
+      if (c && c.dataset.k === k) { b.classList.toggle('on', !!st.bm[k]); b.title = st.bm[k] ? 'Remove bookmark' : 'Bookmark this verse'; } });
+    bmCount();
+    if ($('#drawer').dataset.tab === 'bm' && $('#drawer').classList.contains('open')) renderBm();
+  }
+  const bmList = () => Object.keys(st.bm).filter(k => +k.split(':')[0] === S.id).map(k => +k.split(':')[1]).filter(n => V[n]).sort((a, b) => a - b);
+  function bmCount(){ const n = cur ? bmList().length : 0; document.querySelector('.dtabs [data-d="bm"]').textContent = n ? `Bookmarks ★ ${n}` : 'Bookmarks'; }
+  function renderBm(){
+    const box = $('#bmarks'), keep = box.scrollTop, ns = bmList();
+    if (playing && box.contains(playing.card)) stopAll();
+    if (wPinned && box.contains(wPinned)) hideWord(true);
+    if (!ns.length) { box.innerHTML = `<p class="bmempty">No bookmarks in ${esc(S.name)} yet.<br>Tap the bookmark icon on any verse — in a poster's popup or in the Verses list — and it will be saved here.</p>`; return; }
+    box.innerHTML = `<p class="bmintro">${ns.length} bookmarked verse${ns.length > 1 ? 's' : ''} in ${esc(S.name)} · audio plays on from one to the next</p>`
+      + ns.map(n => verseHTML(n, '', S.id).replace(/^(<div[^>]*>)/, `$1<div class="bmhead"><b>${S.id}:${n}</b><button class="bmgo" data-go="${n}" title="Open the poster that shows this verse">Show in poster ›</button></div>`)).join('');
+    box.scrollTop = keep;
+  }
+  $('#bmarks').addEventListener('scroll', () => scrollClose(), { passive: true });
   const spotRefs = s => s.key.length ? s.key : (s.more || []);
   // Summary panels (essence, nazm, amūd, takeaway, titles, memory aids…) don't picture a verse:
   // their popup shows the explanation, with the verses they mention one tap away. List: meta.js (tools/build_meta.js).
@@ -1086,7 +1128,7 @@
       const bar = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--barh')) || 52;
       const limit = innerHeight - th - 8 - 10;                                  // the word must end above this line
       if (r.bottom > limit) {
-        const box = el.closest('#list, #pop, #vocab, #results, #home');
+        const box = el.closest('#list, #pop, #vocab, #bmarks, #results, #home');
         if (box) { quietScroll = performance.now(); box.scrollTop += r.bottom - limit; }
       }
       const r2 = el.getBoundingClientRect(), top = r2.bottom > limit && r2.top > bar + th + 18;
@@ -1691,7 +1733,8 @@
       row.dataset.k = `${S.id}:${n}`;
       row.innerHTML = `<div class="rbar"><span class="vnum ${where.length ? '' : 'more'}">${S.id}:${n}</span>
           <button class="vb" data-a="play" title="Play the Arabic recitation (Mishary Alafasy)" aria-label="Play the Arabic recitation">${svg('play')}</button>
-          <button class="vb" data-a="en" title="Listen to the English translation" aria-label="Listen to the English translation">${svg('speak')}<span class="lbl">EN</span></button></div>
+          <button class="vb" data-a="en" title="Listen to the English translation" aria-label="Listen to the English translation">${svg('speak')}<span class="lbl">EN</span></button>
+          <button class="vb ${st.bm[`${S.id}:${n}`] ? 'on' : ''}" data-a="bm" title="${st.bm[`${S.id}:${n}`] ? 'Remove bookmark' : 'Bookmark this verse'}" aria-label="Bookmark">${svg('bm')}</button></div>
         <div class="ar">${arWords(S.id, n, V[n])}</div><div class="tr full">${esc(V[n].tr)}</div><div class="en">${enText(V[n].en)}</div><div class="ur full">${esc(V[n].ur)}</div>`;
       row.onclick = e => {
         if (e && e.target.closest && e.target.closest('.vb')) return;      // the audio buttons do not open the row
@@ -1706,7 +1749,7 @@
       list.appendChild(row);
     }
     list.scrollTop = 0;
-    renderFacts(p); syncDone(); updateFsBar(); vocabCount(); if ($('#drawer').dataset.tab === 'vocab') renderVocab();
+    renderFacts(p); syncDone(); updateFsBar(); vocabCount(); bmCount(); if ($('#drawer').dataset.tab === 'vocab') renderVocab(); if ($('#drawer').dataset.tab === 'bm') renderBm();
     st.last = '#' + S.hash(p.id); save();
     if (pendingVerse != null) {
       const n = pendingVerse; pendingVerse = null;
