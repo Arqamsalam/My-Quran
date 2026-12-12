@@ -627,46 +627,108 @@
       <textarea class="vnote ${note ? 'open' : ''}" placeholder="Write a note — it is saved in this browser">${esc(note)}</textarea></div>`;
   };
   // ---------- audio: Arabic recitation and English reading ----------
-  let audio = null, playing = null, chain = null;   // chain: set when audio is started from the ☰ Verses list — it then runs on to the next verse
+  // chain: set when audio is started from the ☰ Verses list (mode 'seq': verse after verse, on into the next surah)
+  // or from Bookmarks (mode 'bm': bookmark after bookmark). One <audio> element is reused for every verse, so iOS and
+  // Android keep playing with the screen locked; the lock screen gets the verse name and ⏮ ⏯ ⏭ controls.
+  let audio = null, playing = null, chain = null, player = null, playTok = 0, sessPaused = false, nowK = null;
+  const getPlayer = () => player || (player = new Audio());
   const pad3 = x => String(x).padStart(3, '0');
   const setBtn = (b, on, kind) => { if (!b || !b.isConnected) return; b.innerHTML = on ? svg(kind === 'play' ? 'pause' : 'stop') : svg(kind === 'play' ? 'play' : 'speak') + (kind === 'en' ? '<span class="lbl">EN</span>' : ''); b.classList.toggle('on', on); };
   function stopAll(){
-    chain = null;
+    chain = null; playTok++; sessPaused = false;
     if (audio) { const a = audio; audio = null; a.onpause = a.onended = a.onerror = null; a.pause(); }
     if ('speechSynthesis' in window) speechSynthesis.cancel();
-    if (playing) { setBtn(playing.b, false, playing.kind); const en = playing.card.querySelector('.en'); if (en) { en.classList.remove('speaking'); if (en.dataset.plain) { en.innerHTML = en.dataset.plain; delete en.dataset.plain; } } }
+    if ('mediaSession' in navigator) try { navigator.mediaSession.playbackState = 'none'; } catch (_) {}
+    if (playing) { setBtn(playing.b, false, playing.kind); const en = playing.card && playing.card.querySelector('.en'); if (en) { en.classList.remove('speaking'); if (en.dataset.plain) { en.innerHTML = en.dataset.plain; delete en.dataset.plain; } } }
     playing = null;
   }
-  const note = (card, html) => { const old = card.querySelector('.vaudio'); if (old) old.remove(); card.querySelector('.vbar, .rbar').insertAdjacentHTML('afterend', `<div class="vaudio">${html}</div>`); };
+  const note = (card, html) => { if (!card) return; const old = card.querySelector('.vaudio'); if (old) old.remove(); card.querySelector('.vbar, .rbar').insertAdjacentHTML('afterend', `<div class="vaudio">${html}</div>`); };
   // a clip ended by itself: in the Verses list, carry on with the next verse (same kind of audio) until the list ends
   function finishClip(){
     const p = playing, ch = chain; stopAll();
-    const inBm = p && p.card.closest && p.card.closest('#bmarks'), cls = inBm ? 'verse' : 'row';
-    if (!ch || !p || !p.card.isConnected || !p.card.classList.contains(cls)) return;
-    let nx = p.card.nextElementSibling; while (nx && !(nx.classList.contains(cls) && nx.offsetParent !== null)) nx = nx.nextElementSibling;
-    if (nx) startRow(nx, ch.kind);
+    if (!ch || !p || !p.k) return;
+    const [sid, n] = p.k.split(':').map(Number), nx = (ch.mode === 'bm' ? nextBm : nextVerse)(sid, n, 1);
+    if (nx) playVerse(nx[0], nx[1], ch);
   }
-  function startRow(card, a){
-    const b = card.querySelector(`.vb[data-a="${a}"]`); if (!b) return;
-    const [sid, n] = card.dataset.k.split(':').map(Number), v = verseOf(sid, n);
-    card.scrollIntoView({ block: 'center', behavior: 'smooth' });
-    stopAll(); chain = { kind: a };
-    if (a === 'play') playArabic(card, b, sid, n); else readEnglish(card, b, sid, n, v);
+  // the next / previous verse: on through the surah, then into the next surah that is in the app
+  const surahIds = () => SURAHS.map(q => q.id).sort((a, b) => a - b);
+  function nextVerse(sid, n, d){
+    const x = SURAHS.find(q => q.id === sid); if (x && x.V[n + d]) return [sid, n + d];
+    const ids = surahIds(), j = ids.indexOf(sid) + d, y = SURAHS.find(q => q.id === ids[j]); if (!y) return null;
+    const ns = Object.keys(y.V).map(Number); return [y.id, d > 0 ? Math.min(...ns) : Math.max(...ns)];
+  }
+  function nextBm(sid, n, d){
+    const ns = Object.keys(st.bm).filter(k => +k.split(':')[0] === sid).map(k => +k.split(':')[1]).sort((a, b) => a - b);
+    const t = d > 0 ? ns.find(x => x > n) : ns.reverse().find(x => x < n); return t ? [sid, t] : null;
+  }
+  const rowFor = (k, mode) => mode === 'bm' ? $('#bmarks').querySelector(`.verse[data-k="${k}"]`) : list.querySelector(`.row[data-k="${k}"]`);
+  function playVerse(sid, n, ch){
+    const k = `${sid}:${n}`, card = rowFor(k, ch.mode), b = card && card.querySelector(`.vb[data-a="${ch.kind}"]`), v = verseOf(sid, n);
+    stopAll(); chain = ch;
+    if (card && !document.hidden) card.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    if (ch.kind === 'play') playArabic(card, b, sid, n); else readEnglish(card, b, sid, n, v);
+    if (!card && ch.mode === 'seq' && !document.hidden) followVerse(sid, n);
+  }
+  // the verse being read is not in the open list: show the poster (and surah) that has it, so the list follows along
+  function followVerse(sid, n){
+    const x = SURAHS.find(q => q.id === sid); if (!x) return;
+    const h = '#' + x.hash(posterFor(x, n).id); if (location.hash !== h) location.hash = h;
+  }
+  // after the list is redrawn (new poster, bookmark removed, back from the lock screen) light up the verse being read
+  function syncPlaying(){
+    if (!playing || !chain || !playing.k) return;
+    const card = rowFor(playing.k, chain.mode); if (!card || card === playing.card) return;
+    const b = card.querySelector(`.vb[data-a="${playing.kind}"]`);
+    playing.card = card; playing.b = b; setBtn(b, true, playing.kind);
+    if (playing.kind === 'en' && audio) { const en = card.querySelector('.en'); en && en.classList.add('speaking'); }
+    if (!document.hidden) card.scrollIntoView({ block: 'center' });
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden || !playing || !chain || !playing.k) return;
+    if (!rowFor(playing.k, chain.mode) && chain.mode === 'seq') { const [s0, n0] = playing.k.split(':').map(Number); followVerse(s0, n0); }
+    else syncPlaying();
+  });
+  // lock screen / headphones / car: title, artwork and controls
+  function mediaMeta(k, kind){
+    if (!('mediaSession' in navigator) || !k) return;
+    const [sid, n] = k.split(':').map(Number);
+    try {
+      navigator.mediaSession.metadata = new MediaMetadata({ title: `${nameOf(sid)} ${k}`, artist: kind === 'play' ? 'Recitation · Mishary Alafasy' : 'English · ' + transName(),
+        album: "Qur'an Memory Stories", artwork: [{ src: new URL('icons/icon-512.png', location.href).href, sizes: '512x512', type: 'image/png' }] });
+      navigator.mediaSession.playbackState = 'playing';
+    } catch (_) {}
+  }
+  function skipVerse(d){
+    if (!playing || !playing.k) return;
+    const ch = chain || { kind: playing.kind, mode: 'seq' }, [sid, n] = playing.k.split(':').map(Number), t = (ch.mode === 'bm' ? nextBm : nextVerse)(sid, n, d);
+    if (t) playVerse(t[0], t[1], ch);
+  }
+  if ('mediaSession' in navigator) {
+    const ms = navigator.mediaSession, on = (a, f) => { try { ms.setActionHandler(a, f); } catch (_) {} };
+    on('pause', () => { if (audio) { sessPaused = true; audio.pause(); ms.playbackState = 'paused'; } else if (playing) stopAll(); });
+    on('play', () => { if (audio && sessPaused) { sessPaused = false; audio.play().catch(() => {}); ms.playbackState = 'playing'; } });
+    on('nexttrack', () => skipVerse(1)); on('previoustrack', () => skipVerse(-1)); on('stop', () => stopAll());
   }
   function playFile(card, b, kind, url, onFail){
-    const a = new Audio(url); audio = a; playing = { card, b, kind }; setBtn(b, true, kind);
-    if (kind === 'en') card.querySelector('.en').classList.add('speaking');
-    a.playbackRate = kind === 'en' ? speed() : 1;
-    a.onended = () => { if (audio === a) finishClip(); };
-    a.onpause = () => { if (audio === a && !a.ended) stopAll(); };
-    let failed = false; const fail = () => { if (failed || audio !== a) return; failed = true; const ch = chain; stopAll(); chain = ch; onFail(); if (!playing) chain = null; };
-    a.onerror = fail; a.play().catch(fail);
+    const a = getPlayer(), tok = ++playTok, k = nowK;
+    a.onended = a.onpause = a.onerror = null;
+    a.src = url; audio = a; playing = { card, b, kind, k }; setBtn(b, true, kind);
+    if (kind === 'en' && card) { const en = card.querySelector('.en'); en && en.classList.add('speaking'); }
+    a.playbackRate = kind === 'en' ? speed() : 1; try { a.defaultPlaybackRate = a.playbackRate; } catch (_) {}
+    a.onended = () => { if (tok === playTok && audio === a) finishClip(); };
+    // a pause the person makes (or the system makes) mid-verse stops; the lock-screen pause only pauses (sessPaused)
+    a.onpause = () => { if (tok === playTok && audio === a && !a.ended && !sessPaused && a.currentTime > 0) stopAll(); };
+    let failed = false; const fail = () => { if (failed || tok !== playTok || audio !== a) return; failed = true; const ch = chain; stopAll(); chain = ch; onFail(); if (!playing) chain = null; };
+    a.onerror = fail; a.play().catch(e => { if (!e || e.name !== 'AbortError') fail(); });
+    mediaMeta(k, kind);
   }
   function playArabic(card, b, sid, n){
+    nowK = `${sid}:${n}`;
     playFile(card, b, 'play', `https://everyayah.com/data/Alafasy_128kbps/${pad3(sid)}${pad3(n)}.mp3`,
       () => note(card, `The recitation could not load here — <a href="https://quran.com/${sid}/${n}" target="_blank" rel="noopener">listen on quran.com ↗</a>`));
   }
   function readEnglish(card, b, sid, n, v){
+    nowK = `${sid}:${n}`;
     if (transNow() === 'clear') { if (!speakDevice(card, b, v)) note(card, 'This browser has no built-in voice to read The Clear Quran aloud.'); return; }
     if ((st.voice || 'human') === 'human')
       playFile(card, b, 'en', `https://everyayah.com/data/English/Sahih_Intnl_Ibrahim_Walk_192kbps/${pad3(sid)}${pad3(n)}.mp3`, () => {
@@ -698,14 +760,14 @@
     const text = v.en.replace(/\s+/g, ' ').trim();
     const parts = text.match(/[^.!?;:]+[.!?;:]*["”’']?\s*/g) || [text];
     const chunks = []; parts.forEach(pt => { while (pt.length > 220) { let k = pt.lastIndexOf(', ', 220); if (k < 60) k = pt.lastIndexOf(' ', 220); chunks.push(pt.slice(0, k + 1)); pt = pt.slice(k + 1); } if (pt.trim()) chunks.push(pt); });
-    const en = card.querySelector('.en'); en.dataset.plain = en.innerHTML; en.classList.add('speaking');
-    const vc = pickVoice(); playing = { card, b, kind: 'en' }; setBtn(b, true, 'en');
+    const en = card && card.querySelector('.en'); if (en) { en.dataset.plain = en.innerHTML; en.classList.add('speaking'); }
+    const vc = pickVoice(), k = nowK; playing = { card, b, kind: 'en', k }; setBtn(b, true, 'en'); mediaMeta(k, 'en');
     let done = 0;
     chunks.forEach((c, i) => {
       const u = new SpeechSynthesisUtterance(c.replace(/[\[\]˹˺]/g, '')); if (vc) { u.voice = vc; u.lang = vc.lang; } else u.lang = 'en-GB';
       u.rate = 0.95 * speed(); u.pitch = 1;
-      u.onstart = () => { if (playing && playing.card === card) { const before = chunks.slice(0, i).join(''); en.innerHTML = enText(before) + '<span class="said">' + enText(c) + '</span>' + enText(chunks.slice(i + 1).join('')); } };
-      u.onend = u.onerror = () => { if (++done === chunks.length && playing && playing.card === card && playing.kind === 'en') finishClip(); };
+      u.onstart = () => { if (playing && playing.k === k && en && playing.card === card) { const before = chunks.slice(0, i).join(''); en.innerHTML = enText(before) + '<span class="said">' + enText(c) + '</span>' + enText(chunks.slice(i + 1).join('')); } };
+      u.onend = u.onerror = () => { if (++done === chunks.length && playing && playing.k === k && playing.kind === 'en') finishClip(); };
       speechSynthesis.speak(u);
     });
     return true;
@@ -762,7 +824,7 @@
     const card = b.closest('.row'), [sid, n] = card.dataset.k.split(':').map(Number), v = verseOf(sid, n), a = b.dataset.a;
     if (a === 'bm') return toggleBm(card.dataset.k);
     if (playing && playing.card === card && playing.kind === a) { stopAll(); return; }
-    stopAll(); chain = { kind: a };      // started from the list: keep going verse after verse
+    stopAll(); chain = { kind: a, mode: 'seq' };      // started from the list: keep going verse after verse, surah after surah
     if (a === 'play') playArabic(card, b, sid, n); else readEnglish(card, b, sid, n, v);
   });
   // the verse cards' buttons — in the poster popup and in the Bookmarks tab
@@ -775,7 +837,7 @@
     if (a === 'play' || a === 'en') {
       if (playing && playing.card === card && playing.kind === a) { stopAll(); return; }
       stopAll();
-      if (box.id === 'bmarks') chain = { kind: a };      // in Bookmarks: carry on to the next bookmarked verse
+      if (box.id === 'bmarks') chain = { kind: a, mode: 'bm' };      // in Bookmarks: carry on to the next bookmarked verse
       if (a === 'play') playArabic(card, b, sid, n); else readEnglish(card, b, sid, n, v);
     } else if (a === 'bm') {
       toggleBm(k);
@@ -811,12 +873,12 @@
   function bmCount(){ const n = cur ? bmList().length : 0; document.querySelector('.dtabs [data-d="bm"]').textContent = n ? `Bookmarks ★ ${n}` : 'Bookmarks'; }
   function renderBm(){
     const box = $('#bmarks'), keep = box.scrollTop, ns = bmList();
-    if (playing && box.contains(playing.card)) stopAll();
+    if (playing && !chain && box.contains(playing.card)) stopAll();
     if (wPinned && box.contains(wPinned)) hideWord(true);
     if (!ns.length) { box.innerHTML = `<p class="bmempty">No bookmarks in ${esc(S.name)} yet.<br>Tap the bookmark icon on any verse — in a poster's popup or in the Verses list — and it will be saved here.</p>`; return; }
     box.innerHTML = `<p class="bmintro">${ns.length} bookmarked verse${ns.length > 1 ? 's' : ''} in ${esc(S.name)} · audio plays on from one to the next</p>`
       + ns.map(n => verseHTML(n, '', S.id).replace(/^(<div[^>]*>)/, `$1<div class="bmhead"><b>${S.id}:${n}</b><button class="bmgo" data-go="${n}" title="Open the poster that shows this verse">Show in poster ›</button></div>`)).join('');
-    box.scrollTop = keep;
+    box.scrollTop = keep; syncPlaying();
   }
   $('#bmarks').addEventListener('scroll', () => scrollClose(), { passive: true });
   const spotRefs = s => s.key.length ? s.key : (s.more || []);
@@ -1222,7 +1284,7 @@
   // hovering another panel replaces it after a short pause, so you can still move the mouse into the popup to scroll.
   let pinned = false, hideT = null, swapT = null, activeEl = null, lastXY = [0, 0];
   function showPop(spot, el, xy){
-    if (playing) stopAll();                                  // the cards are about to be replaced
+    if (playing && !chain) stopAll();                        // the cards are about to be replaced (a list/bookmark reading carries on)
     clearTimeout(hideT); clearTimeout(swapT);
     if (activeEl && activeEl !== el) activeEl.classList.remove('active');
     activeEl = el; el.classList.add('active');
@@ -1284,7 +1346,7 @@
     clearTimeout(swapT);
     if (pinned && !force) return;
     clearTimeout(hideT);
-    hideT = setTimeout(() => { if (playing && !pinned) stopAll(); if (!wPinned || pop.contains(wPinned)) hideWord(true); pop.classList.remove('open'); activeEl && activeEl.classList.remove('active'); activeEl = null; pinned = false; }, force ? 0 : 250);
+    hideT = setTimeout(() => { if (playing && !pinned && !chain) stopAll(); if (!wPinned || pop.contains(wPinned)) hideWord(true); pop.classList.remove('open'); activeEl && activeEl.classList.remove('active'); activeEl = null; pinned = false; }, force ? 0 : 250);
   }
   // Touch screens send fake mouse-hover events with every tap. Hover behaviour is for real mice only;
   // on a finger tap the panel's click handler opens (and pins) the popup instead.
@@ -1629,8 +1691,9 @@
   const bare = t => t.replace(/[ً-ٰٟۖ-ۭـࣰ-ࣲ]/g, '').replace(/[ٱأإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه');
   const thumb = p => 'images/thumbs/' + p.img.split('/').pop();
   let pendingVerse = null;
+  const posterFor = (x, n) => x.P.find(q => { const m = metaSet(x.id, q); return q.spots.some(s => !m.has(s.label) && s.key.includes(n)); }) || x.P.find(q => q.spots.some(s => (s.more || []).includes(n))) || x.P.find(q => n >= q.range[0] && n <= q.range[1]) || x.P[0];
   function gotoVerse(x, n){
-    const p = x.P.find(q => { const m = metaSet(x.id, q); return q.spots.some(s => !m.has(s.label) && s.key.includes(n)); }) || x.P.find(q => q.spots.some(s => (s.more || []).includes(n))) || x.P.find(q => n >= q.range[0] && n <= q.range[1]) || x.P[0];
+    const p = posterFor(x, n);
     pendingVerse = n; const h = '#' + x.hash(p.id);
     if (location.hash === h) route(); else location.hash = h;
   }
@@ -1692,7 +1755,7 @@
   // ---------- render a part ----------
   const baseLabel = l => l.replace(/ \((scene|signposts|sky|garden)\)$/, '');
   function render(p){
-    endTour(); stopAll(); cur = p; curMeta = metaSet(S.id, p); hidePop(true);
+    endTour(); if (!chain) stopAll(); cur = p; curMeta = metaSet(S.id, p); hidePop(true);
     [...tabs.children].forEach(b => b.classList.toggle('active', +b.dataset.i === p.id));
     const act = tabs.querySelector('.active'); act && act.scrollIntoView({ block: 'nearest', inline: 'center' });
     document.documentElement.style.setProperty('--ratio', p.w / p.h);
@@ -1758,7 +1821,7 @@
       list.appendChild(row);
     }
     list.scrollTop = 0;
-    renderFacts(p); syncDone(); updateFsBar(); vocabCount(); bmCount(); if ($('#drawer').dataset.tab === 'vocab') renderVocab(); if ($('#drawer').dataset.tab === 'bm') renderBm();
+    renderFacts(p); syncDone(); updateFsBar(); vocabCount(); bmCount(); syncPlaying(); if ($('#drawer').dataset.tab === 'vocab') renderVocab(); if ($('#drawer').dataset.tab === 'bm') renderBm();
     st.last = '#' + S.hash(p.id); save();
     if (pendingVerse != null) {
       const n = pendingVerse; pendingVerse = null;
