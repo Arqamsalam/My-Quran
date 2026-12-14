@@ -352,6 +352,119 @@
   .res .en{font-size:13.5px;color:var(--soft);margin:2px 0 0}
   .res mark{background:rgba(241,207,127,.28);color:inherit;border-radius:3px}
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:14px;margin-top:8px}
+  /* ---------- home: the Journey ---------- */
+  .jhead{text-align:center;padding:30px 0 6px}
+  .jhead .bis{font-family:"Amiri Quran",serif;font-size:26px;color:var(--gold);margin:0}
+  .jhead h1{font-family:Cinzel,serif;color:var(--gold2);font-size:clamp(26px,4.6vw,44px);margin:2px 0 4px;letter-spacing:.02em}
+  .jhead .greet{color:var(--soft);font-size:15px;margin:4px auto 0;max-width:640px;line-height:1.55}
+  .jtop{display:grid;grid-template-columns:1.05fr 1fr;gap:14px;margin:22px 0 12px}
+  @media (max-width:820px){ .jtop{grid-template-columns:1fr} }
+  .jcont{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:210px;padding:20px 22px;border-radius:18px;overflow:hidden;text-decoration:none;color:#fff;
+         background:#120d07;border:1px solid var(--line);box-shadow:0 14px 34px var(--shadow);isolation:isolate}
+  .jcont::before{content:'';position:absolute;inset:-20px;background:var(--bg-img) center 20%/cover;filter:blur(2px) saturate(1.1);opacity:.75;z-index:-2;transition:transform .6s}
+  .jcont::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#0000 0%,#000a 55%,#000d 100%);z-index:-1}
+  .jcont:hover::before{transform:scale(1.04)}
+  .jcont .k{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#f1cf7f}
+  .jcont b{font-family:Cinzel,serif;font-size:clamp(22px,3vw,30px);line-height:1.15;margin:4px 0 2px}
+  .jcont b .arn{font-family:"Amiri Quran",serif;font-size:.95em;color:#f6dc96;margin-left:8px}
+  .jcont small{color:#e9dcc2;font-size:13.5px}
+  .jcont .go{align-self:flex-start;margin-top:12px;background:#d9a94a;color:#1b140a;font-weight:700;font-size:14px;padding:9px 16px;border-radius:999px}
+  .jcont .jring{position:absolute;right:18px;top:18px}
+  .votd{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px 18px 16px;box-shadow:0 14px 34px var(--shadow);display:flex;flex-direction:column}
+  .votd .hbar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .votd .k{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold2)}
+  .votd .vbtns{display:flex;gap:2px}
+  .votd .vb{width:34px;height:34px;border-radius:10px;border:0;background:none;color:var(--muted);cursor:pointer;display:grid;place-items:center;position:relative}
+  .votd .vb:hover{background:var(--panel2)} .votd .vb.on{color:var(--gold2)} .votd .vb svg{width:20px;height:20px}
+  .votd .vb .lbl{position:absolute;right:2px;bottom:1px;font-size:8.5px;font-weight:700}
+  .votd .ar{color:var(--text);line-height:2.1;margin:6px 0 2px;max-height:210px;overflow:auto}
+  .votd .en{color:var(--soft);margin:4px 0 8px}
+  .votd .vgo{align-self:flex-start;margin-top:auto;border:1px solid var(--line);background:none;color:var(--gold2);border-radius:999px;padding:6px 14px;font-size:13px;cursor:pointer}
+  .votd .vgo:hover{border-color:var(--gold)}
+  .votd .vaudio{font-size:12.5px;color:var(--muted)}
+  .jstats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:4px 0 18px}
+  @media (max-width:820px){ .jstats{grid-template-columns:repeat(2,1fr)} }
+  .jstats>div{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+  .jstats i{font-style:normal;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--panel2);font-size:21px;color:var(--gold2);flex:none}
+  .jstats span{font-size:12px;color:var(--muted);line-height:1.3} .jstats b{display:block;font-family:Cinzel,serif;font-size:19px;color:var(--text)}
+  .ring{--s:46px;width:var(--s);height:var(--s);border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(var(--done) calc(var(--p) * 1%),var(--panel2) 0);position:relative}
+  .ring::before{content:'';position:absolute;inset:5px;border-radius:50%;background:var(--panel)}
+  .ring b{position:relative;font:700 12px/1 Inter,sans-serif!important;color:var(--text)}
+  .jcont .ring::before{background:#140f09} .jcont .ring b{color:#fff}
+  .jsearch{position:sticky;top:0;z-index:5;padding:8px 0;background:linear-gradient(var(--bg) 70%,#0000)}
+  .jsearch #q{width:100%;box-sizing:border-box;display:block}
+  .jbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:4px 0 2px}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chips button{border:1px solid var(--line);background:var(--panel);color:var(--soft);border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer;white-space:nowrap}
+  .chips button.on{background:var(--gold);border-color:var(--gold);color:#1b140a;font-weight:600}
+  .jcount{color:var(--muted);font-size:12.5px;margin:6px 0 0}
+  .jpath{position:relative;max-width:780px;margin:6px auto 30px}
+  .jpath .road{position:absolute;left:0;top:0;pointer-events:none;z-index:0;overflow:visible}
+  .road .r1{fill:none;stroke:var(--gold);stroke-opacity:.18;stroke-width:22;stroke-linecap:round}
+  .road .r2{fill:none;stroke:var(--gold);stroke-opacity:.75;stroke-width:3;stroke-dasharray:2 10;stroke-linecap:round}
+  .stop{position:relative;z-index:1;min-height:100px;padding:0 6px}
+  .stop.l{padding-left:calc(var(--x) * 1% + 44px)} .stop.r{padding-right:calc((100 - var(--x)) * 1% + 44px)}
+  .md{position:absolute;top:16px;left:calc(var(--x) * 1%);transform:translateX(-50%);width:68px;height:68px;border:0;padding:0;border-radius:50%;cursor:pointer;z-index:2;
+      background:conic-gradient(var(--done) calc(var(--p) * 1%),var(--panel2) 0);display:grid;place-items:center;box-shadow:0 6px 18px var(--shadow);transition:transform .2s}
+  .md::before{content:'';position:absolute;inset:5px;border-radius:50%;background:var(--panel)}
+  .md .star{position:absolute;width:38px;height:38px;border-radius:5px;background:linear-gradient(135deg,#f8e2a4,#c08a2e);transition:transform .3s}
+  .md .star::after{content:'';position:absolute;inset:0;border-radius:5px;background:inherit;transform:rotate(45deg)}
+  .md .num{position:relative;font:700 15px/1 Cinzel,serif;color:#2a1a05}
+  .md:hover,.stop.open .md{transform:translateX(-50%) scale(1.08)} .md:hover .star,.stop.open .md .star{transform:rotate(22.5deg)}
+  .md.full{box-shadow:0 0 0 3px var(--done),0 0 24px rgba(127,208,147,.5)}
+  .md .ok{position:absolute;right:-3px;bottom:-3px;width:22px;height:22px;border-radius:50%;background:var(--done);color:#0b1f10;font-size:13px;font-weight:700;display:grid;place-items:center}
+  .stop.off .md{background:var(--panel2);box-shadow:none} .stop.off .md .star{background:var(--line)} .stop.off .md .num{color:var(--muted)}
+  .lab{display:flex;gap:12px;align-items:center;width:100%;margin-top:12px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px;color:var(--text);cursor:pointer;font:inherit;transition:border-color .15s,box-shadow .15s}
+  .lab:hover,.stop.open .lab{border-color:var(--gold);box-shadow:0 8px 22px var(--shadow)}
+  .stop.r .lab{flex-direction:row-reverse;text-align:right}
+  .lab img{width:44px;height:58px;object-fit:cover;object-position:top;border-radius:8px;flex:none;background:var(--thbg)}
+  .lab .tx{min-width:0;flex:1}
+  .lab .nm{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap} .stop.r .lab .nm{justify-content:flex-end}
+  .lab .nm b{font-size:15px} .lab .arn,.chh .arn{font-family:"Amiri Quran",serif;color:var(--gold2);font-size:19px}
+  .lab .mn{display:block;font-size:12.5px;color:var(--soft);font-style:italic}
+  .lab .mt{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
+  .stop.off .lab{opacity:.6}
+  .juz{position:relative;z-index:1;text-align:center;margin:2px 0 6px}
+  .juz span{display:inline-block;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold2);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:4px 12px}
+  .chamber{position:relative;z-index:3;margin:10px 0 18px;background:var(--panel);border:1px solid var(--gold);border-radius:18px;padding:16px 16px 14px;box-shadow:0 18px 44px var(--shadow);animation:chIn .25s ease-out}
+  @keyframes chIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+  .chh{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+  .chh h3{margin:0;font-family:Cinzel,serif;color:var(--gold2);font-size:21px}
+  .chh p{margin:3px 0 0;color:var(--soft);font-size:13.5px}
+  .chh .arn{font-size:30px;display:block;line-height:1.7;margin-bottom:2px}
+  .chx{border:1px solid var(--line);background:var(--panel2);color:var(--gold2);border-radius:9px;width:32px;height:32px;cursor:pointer;flex:none}
+  .cha{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 12px}
+  .cha .btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:999px;padding:8px 14px;font-size:13.5px;cursor:pointer;text-decoration:none;font-family:inherit}
+  .cha .btn:hover{border-color:var(--gold)} .cha .btn.gold{background:var(--gold);border-color:var(--gold);color:#1b140a;font-weight:700}
+  .chs{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 8px;scroll-snap-type:x proximity}
+  .pp{position:relative;flex:none;width:118px;scroll-snap-align:start;text-decoration:none;color:var(--text)}
+  .pp img{width:118px;height:150px;object-fit:cover;object-position:top;border-radius:10px;border:1px solid var(--line);display:block;background:var(--thbg)}
+  .pp:hover img{border-color:var(--gold)} .pp.done img{border-color:var(--done)}
+  .pp .pn{position:absolute;left:6px;top:6px;background:var(--nobg);color:var(--gold2);font:600 11.5px Cinzel,serif;border-radius:7px;padding:1px 7px;border:1px solid var(--line)}
+  .pp.done .pn::after{content:' ✓';color:var(--done)}
+  .pp .pr{display:block;font-size:11px;color:var(--muted);margin-top:4px} .pp .pt{display:block;font-size:12px;line-height:1.3;color:var(--soft);max-height:3.9em;overflow:hidden}
+  .chm{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px;margin-top:6px}
+  @media (max-width:640px){ .chm{grid-template-columns:1fr} }
+  .chm>div{background:var(--panel2);border-radius:12px;padding:10px 12px;font-size:13px;color:var(--soft)}
+  .chm b{display:block;color:var(--gold2);font-size:12.5px;margin-bottom:6px}
+  .chm .vchipx{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:8px;padding:3px 8px;font-size:12px;margin:0 4px 4px 0;cursor:pointer}
+  .chm .vchipx:hover{border-color:var(--gold)} .chm .none{color:var(--muted);font-size:12.5px}
+  .chm .mini{margin-left:8px;border:0;background:none;color:var(--gold2);cursor:pointer;font-size:12.5px;text-decoration:underline}
+  .chamber .soon{margin:12px 0 2px;color:var(--soft);font-size:14px;line-height:1.55}
+  .tile0{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;background:repeating-linear-gradient(45deg,var(--panel2) 0 10px,var(--thbg) 10px 20px)}
+  .tile0 .arn{font-family:"Amiri Quran",serif;font-size:28px;color:var(--gold2)}
+  .card.off{opacity:.6;cursor:default}
+  details.howto{margin:8px 0 6px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+  details.howto summary{cursor:pointer;color:var(--gold2);font-weight:600;font-size:14px}
+  details.howto .how{margin:10px 0 4px}
+  /* now playing */
+  #np{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:66;display:flex;align-items:center;gap:2px;background:var(--panel);border:1px solid var(--gold);border-radius:999px;padding:4px 6px 4px 14px;box-shadow:0 12px 30px var(--shadow);max-width:calc(100vw - 20px)}
+  #np[hidden]{display:none}
+  #np .npd{width:8px;height:8px;border-radius:50%;background:var(--done);margin-right:8px;animation:npPulse 1.2s infinite}
+  @keyframes npPulse{50%{opacity:.25}}
+  #npT{font-size:13px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-right:6px;min-width:0}
+  #np button{border:0;background:none;color:var(--gold2);width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:15px;flex:none}
+  #np button:hover{background:var(--panel2)}
   @media (max-width:520px){ .grid{grid-template-columns:repeat(2,1fr);gap:10px} }
   .card{display:block;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;text-decoration:none;color:var(--text);transition:transform .15s,border-color .15s,box-shadow .15s}
   .card:hover,.card:focus-visible{transform:translateY(-3px);border-color:var(--gold);box-shadow:0 10px 26px var(--shadow);outline:none}
@@ -469,6 +582,7 @@
   </div>
 </div>
 <section id="home" aria-label="Library"><div class="hwrap" id="homeIn"></div></section>
+<div id="np" hidden role="group" aria-label="Now playing"><span class="npd"></span><span id="npT"></span><button data-np="prev" title="Previous verse" aria-label="Previous verse">⏮</button><button data-np="tog" title="Pause / play" aria-label="Pause or play">⏸</button><button data-np="next" title="Next verse" aria-label="Next verse">⏭</button><button data-np="stop" title="Stop" aria-label="Stop">✕</button></div>
 <main><div class="stage" id="stage"><img id="img" alt=""></div></main>
 <button class="nav" id="prev" title="Previous poster (←)">‹</button>
 <button class="nav" id="next" title="Next poster (→)">›</button>
@@ -493,6 +607,7 @@
 <div id="wtip" role="tooltip"></div>
 <div id="hint">Hover over any panel to see its verses</div>
 
+<script src="surah-index.js"></script>
 <script src="verses-all.js"></script>
 <script src="parts-all.js"></script>
 <script src="parts9.js"></script>
@@ -658,10 +773,11 @@
     if (audio) { const a = audio; audio = null; a.onpause = a.onended = a.onerror = null; a.pause(); }
     if ('speechSynthesis' in window) speechSynthesis.cancel();
     if ('mediaSession' in navigator) try { navigator.mediaSession.playbackState = 'none'; } catch (_) {}
+    setTimeout(npUpdate, 0);
     if (playing) { setBtn(playing.b, false, playing.kind); const en = playing.card && playing.card.querySelector('.en'); if (en) { en.classList.remove('speaking'); if (en.dataset.plain) { en.innerHTML = en.dataset.plain; delete en.dataset.plain; } } }
     playing = null;
   }
-  const note = (card, html) => { if (!card) return; const old = card.querySelector('.vaudio'); if (old) old.remove(); card.querySelector('.vbar, .rbar').insertAdjacentHTML('afterend', `<div class="vaudio">${html}</div>`); };
+  const note = (card, html) => { if (!card || !card.querySelector('.vbar, .rbar, .hbar')) return; const old = card.querySelector('.vaudio'); if (old) old.remove(); card.querySelector('.vbar, .rbar, .hbar').insertAdjacentHTML('afterend', `<div class="vaudio">${html}</div>`); };
   // a clip ended by itself: in the Verses list, carry on with the next verse (same kind of audio) until the list ends
   function finishClip(){
     const p = playing, ch = chain; stopAll();
@@ -690,6 +806,7 @@
   }
   // the verse being read is not in the open list: show the poster (and surah) that has it, so the list follows along
   function followVerse(sid, n){
+    if (document.body.classList.contains('home')) return;      // listening from the home page: stay there
     const x = SURAHS.find(q => q.id === sid); if (!x) return;
     const h = '#' + x.hash(posterFor(x, n).id); if (location.hash !== h) location.hash = h;
   }
@@ -708,6 +825,21 @@
     else syncPlaying();
   });
   // lock screen / headphones / car: title, artwork and controls
+  // now-playing pill: shown on the home page, and whenever a verse-by-verse reading runs
+  function npUpdate(){
+    const el = document.getElementById('np'); if (!el) return;
+    const show = !!(playing && playing.k && (chain || document.body.classList.contains('home'))); el.hidden = !show; if (!show) return;
+    $('#npT').textContent = `${nameOf(+playing.k.split(':')[0])} ${playing.k} · ${playing.kind === 'play' ? 'Arabic' : 'English'}`;
+    el.querySelector('[data-np="tog"]').textContent = sessPaused ? '▶' : '⏸';
+  }
+  function npToggle(){
+    if (!audio) { stopAll(); return; }
+    if (sessPaused) { sessPaused = false; audio.play().catch(() => {}); } else { sessPaused = true; audio.pause(); }
+    if ('mediaSession' in navigator) try { navigator.mediaSession.playbackState = sessPaused ? 'paused' : 'playing'; } catch (_) {}
+    npUpdate();
+  }
+  document.getElementById('np').addEventListener('click', e => { const b = e.target.closest('[data-np]'); if (!b) return; e.stopPropagation();
+    const a = b.dataset.np; if (a === 'prev') skipVerse(-1); else if (a === 'next') skipVerse(1); else if (a === 'tog') npToggle(); else stopAll(); });
   function mediaMeta(k, kind){
     if (!('mediaSession' in navigator) || !k) return;
     const [sid, n] = k.split(':').map(Number);
@@ -716,6 +848,7 @@
         album: "Qur'an Memory Stories", artwork: [{ src: new URL('icons/icon-512.png', location.href).href, sizes: '512x512', type: 'image/png' }] });
       navigator.mediaSession.playbackState = 'playing';
     } catch (_) {}
+    npUpdate();
   }
   function skipVerse(d){
     if (!playing || !playing.k) return;
@@ -724,8 +857,8 @@
   }
   if ('mediaSession' in navigator) {
     const ms = navigator.mediaSession, on = (a, f) => { try { ms.setActionHandler(a, f); } catch (_) {} };
-    on('pause', () => { if (audio) { sessPaused = true; audio.pause(); ms.playbackState = 'paused'; } else if (playing) stopAll(); });
-    on('play', () => { if (audio && sessPaused) { sessPaused = false; audio.play().catch(() => {}); ms.playbackState = 'playing'; } });
+    on('pause', () => { if (audio) { sessPaused = true; audio.pause(); ms.playbackState = 'paused'; npUpdate(); } else if (playing) stopAll(); });
+    on('play', () => { if (audio && sessPaused) { sessPaused = false; audio.play().catch(() => {}); ms.playbackState = 'playing'; npUpdate(); } });
     on('nexttrack', () => skipVerse(1)); on('previoustrack', () => skipVerse(-1)); on('stop', () => stopAll());
   }
   function playFile(card, b, kind, url, onFail){
@@ -1709,7 +1842,7 @@
   const homeIn = $('#homeIn'), norm = t => t.toLowerCase().replace(/[^a-z0-9ء-ي]/g, '');
   const bare = t => t.replace(/[ً-ٰٟۖ-ۭـࣰ-ࣲ]/g, '').replace(/[ٱأإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه');
   const thumb = p => 'images/thumbs/' + p.img.split('/').pop();
-  let pendingVerse = null;
+  let pendingVerse = null, pendingDrawer = null;
   const posterFor = (x, n) => x.P.find(q => { const m = metaSet(x.id, q); return q.spots.some(s => !m.has(s.label) && s.key.includes(n)); }) || x.P.find(q => q.spots.some(s => (s.more || []).includes(n))) || x.P.find(q => n >= q.range[0] && n <= q.range[1]) || x.P[0];
   function gotoVerse(x, n){
     const p = posterFor(x, n);
@@ -1726,49 +1859,170 @@
     }
     return out;
   }
+  // ---------- home: "The Journey" — all 114 surahs on one winding road ----------
+  const SI = window.SURAH_INDEX || [];
+  const JUZ = [[1,1],[2,142],[2,253],[3,93],[4,24],[4,148],[5,82],[6,111],[7,88],[8,41],[9,93],[11,6],[12,53],[15,1],[17,1],[18,75],[21,1],[23,1],[25,21],[27,56],[29,46],[33,31],[36,28],[39,32],[41,47],[46,1],[51,31],[58,1],[67,1],[78,1]];
+  const XS = [24, 40, 60, 76, 60, 40];                          // the road winds left and right
+  const dayKey = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  if (!Array.isArray(st.days)) st.days = [];
+  if (!st.days.includes(dayKey())) { st.days.push(dayKey()); st.days = st.days.slice(-400); save(); }
+  function streak(){ let n = 0; const d = new Date(); while (st.days.includes(dayKey(d))) { n++; d.setDate(d.getDate() - 1); } return n; }
+  function surahStats(x){
+    const n = x.P.length, d = x.P.filter(p => isDone(x, p)).length, nx = x.P.find(p => !isDone(x, p)) || x.P[0];
+    const bm = Object.keys(st.bm).filter(k => +k.split(':')[0] === x.id).map(k => +k.split(':')[1]).sort((a, b) => a - b);
+    const voc = st.vocab && st.vocab[x.id] ? Object.keys(st.vocab[x.id]).length : 0;
+    const notes = Object.keys(st.notes || {}).filter(k => +k.split(':')[0] === x.id).length;
+    return { n, d, nx, bm, voc, notes, pct: n ? d / n * 100 : 0 };
+  }
+  function votd(){
+    const all = []; SURAHS.forEach(x => { for (const n in x.V) all.push([x, +n]); });
+    let h = 7; for (const c of dayKey()) h = (h * 31 + c.charCodeAt(0)) >>> 0; return all[h % all.length];
+  }
+  const ring = (pct, label, size = 46) => `<span class="ring" style="--p:${pct.toFixed(1)};--s:${size}px"><b>${label}</b></span>`;
+  const greeting = () => { const h = new Date().getHours(); return h < 5 ? 'A peaceful night' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : h < 21 ? 'Good evening' : 'A peaceful night'; };
+  const inApp = id => SURAHS.find(x => x.id === id);
+  const FILTERS = [['all', 'All 114'], ['app', 'With posters'], ['started', 'In progress'], ['done', 'Studied'], ['bm', 'Bookmarked'], ['M', 'Makki'], ['D', 'Madani']];
+  function stopHTML(r, i){
+    const [id, name, ar, mean, vc, type] = r, x = inApp(id), s = x && surahStats(x), X = XS[i % XS.length];
+    const full = s && s.d === s.n;
+    const juz = JUZ.map((j, k) => [k + 1, ...j]).filter(j => j[1] === id).map(([k, js, jv]) => `<div class="juz" data-juz><span>Juz ${k}${jv > 1 ? ` · begins at ${js}:${jv}` : ''}</span></div>`).join('');
+    return juz + `<div class="stop ${x ? '' : 'off'} ${X < 50 ? 'l' : 'r'}" style="--x:${X}" data-id="${id}">
+      <button class="md ${full ? 'full' : ''}" style="--p:${s ? s.pct.toFixed(1) : 0}" aria-label="${esc(name)}, surah ${id}"><span class="star"></span><span class="num">${id}</span>${full ? '<span class="ok">✓</span>' : ''}</button>
+      <button class="lab" aria-expanded="false">${x ? `<img loading="lazy" src="${thumb(x.P[0])}" alt="">` : ''}<span class="tx"><span class="nm"><b>${esc(name)}</b><span class="arn">${ar}</span></span>
+        <span class="mn">${esc(mean)}</span><span class="mt">${vc} verses · ${type === 'M' ? 'Makki' : 'Madani'}${x ? ` · ${s.n} poster${s.n > 1 ? 's' : ''}${s.d ? ` · ${s.d}/${s.n} studied` : ''}` : ' · poster coming'}${s && s.bm.length ? ` · ★ ${s.bm.length}` : ''}</span></span></button></div>`;
+  }
+  function chamberHTML(id){
+    const r = SI.find(q => q[0] === id), [, name, ar, mean, vc, type] = r, x = inApp(id);
+    const juz = JUZ.map((j, k) => [k + 1, ...j]).filter(j => j[1] === id).map(([k]) => 'Juz ' + k).join(', ');
+    const head = `<div class="chh"><div><span class="arn">${ar}</span><h3>${id}. ${esc(name)}</h3><p>${esc(mean)} · ${vc} verses · ${type === 'M' ? 'revealed in Makkah' : 'revealed in Madinah'}${juz ? ' · ' + juz + ' begins here' : ''}</p></div><button class="chx" aria-label="Close" title="Close">✕</button></div>`;
+    if (!x) return `<div class="chamber" data-id="${id}">${head}<p class="soon">The memory-story posters for ${esc(name)} haven't been added yet. When they are, this surah lights up on the road with its posters, audio and your bookmarks.</p></div>`;
+    const s = surahStats(x);
+    return `<div class="chamber" data-id="${id}">${head}
+      <div class="cha"><a class="btn gold" href="#${x.hash(s.nx.id)}">${s.d ? 'Continue' : 'Start'} · poster ${s.nx.id} ›</a>
+        <button class="btn" data-listen="play">▶ Listen · Arabic</button><button class="btn" data-listen="en">🔊 Listen · English</button>
+        <a class="btn" href="#${x.hash(x.P[0].id)}" data-tour>🧭 Guided tour</a></div>
+      <div class="chs">${x.P.map(p => `<a class="pp ${isDone(x, p) ? 'done' : ''}" href="#${x.hash(p.id)}"><img loading="lazy" src="${thumb(p)}" alt=""><span class="pn">${p.id}</span><span class="pr">Verses ${p.range[0]}–${p.range[1]}</span><span class="pt">${esc(p.title)}</span></a>`).join('')}</div>
+      <div class="chm"><div><b>★ Bookmarks · ${s.bm.length}</b>${s.bm.length ? s.bm.slice(0, 40).map(n => `<button class="vchipx" data-n="${n}">${id}:${n}</button>`).join('') : '<span class="none">None yet — tap the bookmark on any verse to keep it here.</span>'}</div>
+        <div><b>✎ Vocabulary</b>${s.voc} word${s.voc === 1 ? '' : 's'}${s.voc ? '<button class="mini" data-vocab>Review ›</button>' : ''}</div>
+        <div><b>📝 Notes</b>${s.notes} note${s.notes === 1 ? '' : 's'}</div></div></div>`;
+  }
+  function drawRoad(){
+    const wrap = $('#jpath'); if (!wrap || wrap.offsetParent === null) return;
+    const svg = wrap.querySelector('.road'), R = wrap.getBoundingClientRect();
+    const pts = [...wrap.querySelectorAll('.stop:not([hidden]) .md')].map(m => { const r = m.getBoundingClientRect(); return [r.left + r.width / 2 - R.left, r.top + r.height / 2 - R.top]; });
+    svg.setAttribute('width', R.width); svg.setAttribute('height', wrap.offsetHeight); svg.setAttribute('viewBox', `0 0 ${R.width} ${wrap.offsetHeight}`);
+    if (pts.length < 2) { svg.innerHTML = ''; return; }
+    let d = `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+    for (let i = 1; i < pts.length; i++) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], m = (y1 - y0) / 2; d += ` C${x0.toFixed(1)} ${(y0 + m).toFixed(1)} ${x1.toFixed(1)} ${(y1 - m).toFixed(1)} ${x1.toFixed(1)} ${y1.toFixed(1)}`; }
+    svg.innerHTML = `<path class="r1" d="${d}"/><path class="r2" d="${d}"/>`;
+  }
+  let roadRO = null;
   function renderHome(){
     const all = SURAHS.flatMap(x => x.P.map(p => [x, p])), done = all.filter(([x, p]) => isDone(x, p)).length;
-    const hot = all.reduce((a, [, p]) => a + p.spots.length, 0), verses = SURAHS.reduce((a, x) => a + Object.keys(x.V).length, 0);
-    const words = Object.values(window.WORDS_BY_SURAH || {}).reduce((a, s) => a + Object.values(s).reduce((b, v) => b + v.length, 0), 0);
+    const bmTotal = Object.keys(st.bm).length, vocTotal = Object.values(st.vocab || {}).reduce((a, o) => a + Object.keys(o).length, 0), sk = streak();
     const lastX = st.last && SURAHS.find(x => x.P.some(p => '#' + x.hash(p.id) === st.last)), lastP = lastX && lastX.P.find(p => '#' + lastX.hash(p.id) === st.last);
-    const card = x => { const n = x.P.length, d = x.P.filter(p => isDone(x, p)).length, nx = x.P.find(p => !isDone(x, p)) || x.P[0];
-      return `<a class="card" href="#${x.hash(nx.id)}" data-q="${x.id} ${norm(x.name)} ${x.arName}" title="${esc(x.name)} — ${n > 1 ? `${d} of ${n} posters studied` : d ? 'studied' : 'not studied yet'}">
-        <div class="th"><img loading="lazy" src="${thumb(x.P[0])}" alt=""><span class="no">${x.id}</span>${d === n ? '<span class="tick">✓</span>' : ''}</div>
-        <div class="cb"><span class="arn">${x.arName}</span><b>${esc(x.name)}</b><small>${x.total} verses · ${n} poster${n > 1 ? 's' : ''}${d && d < n ? ` · ${d}/${n} studied` : ''}</small><div class="pb"><i style="width:${d / n * 100}%"></i></div></div></a>`; };
-    homeIn.innerHTML = `<div class="hero"><p class="bis">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</p><h1>Qur'an Memory Stories</h1>
-        <p class="lead">Each surah is drawn as a story you can walk through. Point at any part of a poster and the exact verses appear in Arabic, English and Urdu, with every word explained down to its root.</p>
-        <div class="stats"><div class="stat"><b>${SURAHS.length}</b><span>surahs</span></div><div class="stat"><b>${all.length}</b><span>illustrated posters</span></div><div class="stat"><b>${hot.toLocaleString()}</b><span>verse hotspots</span></div><div class="stat"><b>${verses.toLocaleString()}</b><span>verses</span></div><div class="stat"><b>${words.toLocaleString()}</b><span>words explained</span></div></div></div>
-      <div class="how"><div><b>1 · Read the picture</b>Hover or tap any panel to see the verses it shows. Click to pin them.</div>
-        <div><b>2 · Go word by word</b>Hover an Arabic word for its meaning, root, and why that word was chosen.</div>
-        <div><b>3 · Take the tour</b>▶ Tour walks you through a poster panel by panel. Switch on Self-test to recall the verses first.</div>
-        <div><b>4 · Trust, but check</b>🔎 Fact-check lists where a poster differs from the text, and the patterns verified across the whole Qur'an.</div></div>
-      <div class="tools"><input id="q" type="search" placeholder="Search a surah, a verse like 4:11, or words such as “patience”…" autocomplete="off" aria-label="Search">
-        ${lastP ? `<a class="cont" href="${st.last}">Continue: ${esc(lastX.name)}${lastX.P.length > 1 ? ' · poster ' + lastP.id : ''} ›</a>` : ''}
-        <div class="prog"><span>${done} of ${all.length} posters studied</span><div class="pbar"><i style="width:${done / all.length * 100}%"></i></div></div></div>
+    const sx = lastX || SURAHS[0], sp = lastP || sx.P[0], ss = surahStats(sx);
+    const [vx, vn] = votd(), vv = vx.V[vn], vk = `${vx.id}:${vn}`;
+    homeIn.innerHTML = `<header class="jhead"><p class="bis">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</p><h1>Qur'an Memory Stories</h1>
+        <p class="greet">${greeting()}. ${done ? `You have studied ${done} of ${all.length} posters — the road below shows how far you've come.` : 'Every surah is a story you can walk through. Pick a stop on the road below, or start where the light is.'}</p></header>
+      <div class="jtop">
+        <a class="jcont" href="#${sx.hash(sp.id)}" style="--bg-img:url('${thumb(sp)}')">${ring(ss.pct, Math.round(ss.pct) + '%', 52).replace('class="ring"', 'class="ring jring"')}
+          <span class="k">${lastP ? 'Continue your journey' : 'Begin your journey'}</span>
+          <b>${esc(sx.name)}<span class="arn">${sx.arName}</span></b>
+          <small>${sx.P.length > 1 ? `Poster ${sp.id} of ${sx.P.length} · ` : ''}${esc(sp.title)}</small>
+          <span class="go">${lastP ? 'Continue' : 'Start'} ›</span></a>
+        <div class="votd" data-k="${vk}">
+          <div class="hbar"><span class="k">Verse of the day · ${esc(vx.name)} ${vk}</span><span class="vbtns">
+            <button class="vb" data-a="play" title="Play the recitation" aria-label="Play the recitation">${svg('play')}</button>
+            <button class="vb" data-a="en" title="Listen in English" aria-label="Listen in English">${svg('speak')}<span class="lbl">EN</span></button>
+            <button class="vb ${st.bm[vk] ? 'on' : ''}" data-a="bm" title="${st.bm[vk] ? 'Remove bookmark' : 'Bookmark this verse'}" aria-label="Bookmark">${svg('bm')}</button></span></div>
+          <div class="ar">${arWords(vx.id, vn, vv)}</div><div class="en">${enText(vv.en)}</div>
+          <button class="vgo" data-s="${vx.id}" data-n="${vn}">See it in its poster ›</button></div>
+      </div>
+      <div class="jstats">
+        <div>${ring(all.length ? done / all.length * 100 : 0, Math.round(all.length ? done / all.length * 100 : 0) + '%')}<span><b>${done} / ${all.length}</b>posters studied</span></div>
+        <div><i>🔥</i><span><b>${sk} day${sk === 1 ? '' : 's'}</b>learning streak</span></div>
+        <div><i>★</i><span><b>${bmTotal}</b>bookmarked verses</span></div>
+        <div><i>✎</i><span><b>${vocTotal}</b>words in vocabulary</span></div>
+      </div>
+      <div class="jsearch"><input id="q" type="search" placeholder="Search a surah, a verse like 18:10, or words such as “patience”…" autocomplete="off" aria-label="Search"></div>
       <div id="results"></div>
-      <div class="gsec"><span>Library</span><small id="gcount"></small></div>
-      <div class="grid" id="grid">${SURAHS.map(card).join('')}</div>
+      <div class="jbar"><div class="chips" id="jf">${FILTERS.map(([k, t]) => `<button data-f="${k}">${t}</button>`).join('')}</div>
+        <div class="seg" id="jv"><button data-v="path">🛤 Road</button><button data-v="tiles">▦ Tiles</button></div></div>
+      <p class="jcount" id="gcount"></p>
+      <div id="jpath" class="jpath"><svg class="road" aria-hidden="true"></svg><div id="stops">${SI.map(stopHTML).join('')}</div></div>
+      <div class="grid" id="grid" hidden></div>
+      <details class="howto"><summary>How to use the app</summary><div class="how">
+        <div><b>1 · Read the picture</b>Hover or tap any panel of a poster to see the verses it shows. Click to pin them.</div>
+        <div><b>2 · Go word by word</b>Tap an Arabic word for its meaning, root, grammar and why that word was chosen.</div>
+        <div><b>3 · Take the tour</b>▶ Tour walks you through a poster panel by panel. Switch on Self-test to recall the verses first.</div>
+        <div><b>4 · Listen anywhere</b>Start a reading from the ☰ Verses list: it carries on verse by verse, even with the screen locked.</div></div></details>
       <p class="hfoot">Arabic text: Uthmani script (QuranEnc). English: <span class="transName">${esc(transName())}</span>. Urdu: Maududi (Tafhim-ul-Quran); transliteration: Tanzil. Word meanings: quran.com; roots: Quranic Arabic Corpus; lexicon summaries after Lane.<br>
         The posters are memory aids. Where one differs from the Qur'an's wording, the popup shows the verse itself and Fact-check says so.</p>`;
-    const q = $('#q'), grid = $('#grid'), results = $('#results');
-    const run = () => {
-      const v = q.value, nq = norm(v); let shown = 0;
-      grid.querySelectorAll('.card').forEach(c => { const id = c.dataset.q.split(' ')[0], hit = !nq || (/^\d+$/.test(nq) ? id.startsWith(nq) : c.dataset.q.includes(nq)); c.style.display = hit ? '' : 'none'; shown += hit; });
-      $('#gcount').textContent = nq ? `${shown} of ${SURAHS.length} surahs match` : `${SURAHS.length} surahs`;
-      const res = searchVerses(v), lq = v.trim().toLowerCase(), mark = t => { const i = t.toLowerCase().indexOf(lq); if (i < 0 || lq.length < 3) return esc(t.length > 220 ? t.slice(0, 220) + '…' : t);
+    const q = $('#q'), grid = $('#grid'), results = $('#results'), stops = $('#stops'), jpath = $('#jpath');
+    const filt = () => FILTERS.some(f => f[0] === st.hfilt) ? st.hfilt : 'all', view = () => st.hview === 'tiles' ? 'tiles' : 'path';
+    const keep = r => { const x = inApp(r[0]), s = x && surahStats(x), f = filt();
+      return f === 'all' || (f === 'app' && x) || (f === 'started' && s && s.d > 0 && s.d < s.n) || (f === 'done' && s && s.d === s.n) || (f === 'bm' && s && s.bm.length) || f === r[5]; };
+    const match = (r, nq) => !nq || (/^\d+$/.test(nq) ? String(r[0]).startsWith(nq) : (r[0] + ' ' + norm(r[1]) + ' ' + r[2] + ' ' + norm(r[3])).includes(nq));
+    function tileHTML(r){ const [id, name, ar, mean, vc] = r, x = inApp(id), s = x && surahStats(x);
+      if (!x) return `<div class="card off" title="${esc(name)} — posters coming"><div class="th"><div class="tile0"><span class="arn">${ar}</span></div><span class="no">${id}</span></div><div class="cb"><b>${esc(name)}</b><small>${esc(mean)} · ${vc} verses</small></div></div>`;
+      return `<a class="card" href="#${x.hash(s.nx.id)}"><div class="th"><img loading="lazy" src="${thumb(x.P[0])}" alt=""><span class="no">${id}</span>${s.d === s.n ? '<span class="tick">✓</span>' : ''}</div>
+        <div class="cb"><span class="arn">${ar}</span><b>${esc(name)}</b><small>${esc(mean)} · ${s.n} poster${s.n > 1 ? 's' : ''}${s.d ? ` · ${s.d}/${s.n}` : ''}</small><div class="pb"><i style="width:${s.pct}%"></i></div></div></a>`; }
+    function apply(){
+      const nq = norm(q.value), rows = SI.filter(r => keep(r) && match(r, nq));
+      $('#jf').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.f === filt()));
+      $('#jv').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === view()));
+      const ids = new Set(rows.map(r => r[0]));
+      stops.querySelectorAll('.stop').forEach(el => { el.hidden = !ids.has(+el.dataset.id); });
+      stops.querySelectorAll('[data-juz]').forEach(el => { el.hidden = filt() !== 'all' || !!nq; });
+      const ch = stops.querySelector('.chamber'); if (ch && !ids.has(+ch.dataset.id)) closeCh();
+      jpath.hidden = view() !== 'path'; grid.hidden = view() !== 'tiles';
+      if (view() === 'tiles') grid.innerHTML = rows.map(tileHTML).join('');
+      $('#gcount').textContent = `${rows.length} surah${rows.length === 1 ? '' : 's'}${nq || filt() !== 'all' ? ' match' : ' · ' + SURAHS.length + ' with memory posters'}`;
+      const res = searchVerses(q.value), lq = q.value.trim().toLowerCase(), mark = t => { const i = t.toLowerCase().indexOf(lq); if (i < 0 || lq.length < 3) return esc(t.length > 220 ? t.slice(0, 220) + '…' : t);
         const a = Math.max(0, i - 80), b = Math.min(t.length, i + lq.length + 120); return (a ? '…' : '') + esc(t.slice(a, i)) + '<mark>' + esc(t.slice(i, i + lq.length)) + '</mark>' + esc(t.slice(i + lq.length, b)) + (b < t.length ? '…' : ''); };
       results.innerHTML = res.length ? `<h3>${res.length >= 30 ? 'First 30 verses' : res.length + (res.length === 1 ? ' verse' : ' verses')} — click one to open its panel</h3>` +
         res.map(([x, n]) => `<a class="res" data-s="${x.id}" data-n="${n}" href="#"><b>${esc(x.name)} ${x.id}:${n}</b><div class="ar" dir="rtl">${arText(x.V[n])}</div><div class="en">${mark(x.V[n].en)}</div></a>`).join('') : '';
-    };
-    q.oninput = run; run();
+      requestAnimationFrame(drawRoad);
+    }
+    function closeCh(){ const ch = stops.querySelector('.chamber'); if (ch) ch.remove(); stops.querySelectorAll('.stop.open').forEach(x => { x.classList.remove('open'); x.querySelector('.lab').setAttribute('aria-expanded', 'false'); }); }
+    function openCh(stop){
+      const was = stop.classList.contains('open'); closeCh(); if (was) return requestAnimationFrame(drawRoad);
+      stop.classList.add('open'); stop.querySelector('.lab').setAttribute('aria-expanded', 'true');
+      stop.insertAdjacentHTML('afterend', chamberHTML(+stop.dataset.id));
+      requestAnimationFrame(() => { drawRoad(); const ch = stops.querySelector('.chamber'); ch && ch.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
+    }
+    stops.addEventListener('click', e => {
+      const stop = e.target.closest('.stop'); if (stop && e.target.closest('.md, .lab')) return openCh(stop);
+      const ch = e.target.closest('.chamber'); if (!ch) return;
+      const id = +ch.dataset.id, x = inApp(id);
+      if (e.target.closest('.chx')) { closeCh(); return requestAnimationFrame(drawRoad); }
+      const vc = e.target.closest('.vchipx'); if (vc) return gotoVerse(x, +vc.dataset.n);
+      const ls = e.target.closest('[data-listen]'); if (ls) { const first = Math.min(...Object.keys(x.V).map(Number)); return playVerse(id, first, { kind: ls.dataset.listen, mode: 'seq' }); }
+      if (e.target.closest('[data-tour]')) { tourNext = true; return; }
+      if (e.target.closest('[data-vocab]')) { const s = surahStats(x); pendingDrawer = 'vocab'; const h = '#' + x.hash(s.nx.id); if (location.hash === h) route(); else location.hash = h; }
+    });
+    $('#jf').onclick = e => { const b = e.target.closest('button'); if (b) { st.hfilt = b.dataset.f; save(); apply(); } };
+    $('#jv').onclick = e => { const b = e.target.closest('button'); if (b) { st.hview = b.dataset.v; save(); apply(); } };
+    const votdEl = homeIn.querySelector('.votd');
+    votdEl.addEventListener('click', e => {
+      const g = e.target.closest('.vgo'); if (g) return gotoVerse(inApp(+g.dataset.s), +g.dataset.n);
+      const b = e.target.closest('.vb'); if (!b) return; e.stopPropagation();
+      const a = b.dataset.a; if (a === 'bm') return toggleBm(vk);
+      if (playing && playing.card === votdEl && playing.kind === a) return stopAll();
+      stopAll(); if (a === 'play') playArabic(votdEl, b, vx.id, vn); else readEnglish(votdEl, b, vx.id, vn, vv);
+    });
+    q.oninput = apply; apply();
     results.onclick = e => { const a = e.target.closest('.res'); if (a) { e.preventDefault(); gotoVerse(SURAHS.find(x => x.id === +a.dataset.s), +a.dataset.n); } };
-    q.onkeydown = e => { if (e.key === 'Enter') { const a = results.querySelector('.res') || [...grid.querySelectorAll('.card')].find(c => c.style.display !== 'none'); if (a) a.click(); } };
+    q.onkeydown = e => { if (e.key === 'Enter') { const a = results.querySelector('.res'); if (a) return a.click(); const st0 = [...stops.querySelectorAll('.stop:not([hidden]):not(.off)')][0]; if (st0 && view() === 'path') openCh(st0); } };
+    if (roadRO) roadRO.disconnect(); roadRO = new ResizeObserver(() => drawRoad()); roadRO.observe(stops);
+    npUpdate();
   }
   function showHome(){
     endTour(); hidePop(true); cur = null;
     document.body.classList.add('home'); $('#drawer').classList.remove('open'); $('#btnList').classList.remove('on'); $('#btnFacts').classList.remove('on');
     document.title = "Qur'an Memory Stories"; $('#surahs').value = '';
-    renderHome(); $('#home').scrollTop = 0;
+    renderHome(); $('#home').scrollTop = 0; npUpdate();
   }
 
   // ---------- render a part ----------
@@ -1849,6 +2103,7 @@
       if (use.length) { focusSpot((use.find(([s]) => !isScene(s.label)) || use[0])[1]); use.forEach(([, i]) => stage.querySelector(`.spot[data-i="${i}"]`).classList.add('lit')); }
       else openDrawer('list');
     }
+    if (pendingDrawer) { const t = pendingDrawer; pendingDrawer = null; openDrawer(t); }
     if (tourNext) { tourNext = false; startTour(); }
   }
   function go(d){ const q = cur && P[P.indexOf(cur) + d];   // by position: a series may have a gap (a poster not added yet)
@@ -1859,7 +2114,7 @@
   function route(){
     const h = location.hash;
     if (!h || h === '#' || h === '#home') return showHome();
-    document.body.classList.remove('home');
+    document.body.classList.remove('home'); setTimeout(npUpdate, 0);
     let x = SURAHS[0], m = h.match(/part(\d+)/);
     const m3 = h.match(/aal-imran-(\d+)/), mg = h.match(/^#s(\d+)(?:-(\d+))?$/);
     if (m3) { x = SURAHS.find(q => q.id === 3) || x; m = m3; }
