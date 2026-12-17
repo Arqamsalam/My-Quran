@@ -522,6 +522,31 @@
   .tfn sup{color:var(--gold2);font-weight:700;margin-right:4px}
   .tfx .tfcap{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--gold2)}
   .tfnone{font-size:13px;color:var(--muted);margin:0}
+  #bigpic{overflow:auto;flex:1;display:none;padding:4px 0 28px}
+  #drawer[data-tab="bigpic"] #bigpic{display:block} #drawer[data-tab="bigpic"] #list{display:none}
+  .bphead{margin:12px 14px 4px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .bphead b{display:block;font-size:15px} .bphead small{color:var(--muted);font-size:12px;line-height:1.4}
+  .bptoc{display:flex;flex-wrap:wrap;gap:6px;margin:6px 14px 8px}
+  .bptoc button{border:1px solid var(--line);background:none;color:var(--soft);border-radius:999px;padding:4px 10px;font-size:12px;cursor:pointer;font-family:inherit}
+  .bptoc button:hover{border-color:var(--gold);color:var(--text)}
+  .bps{margin:8px 12px 12px;padding:12px 14px;background:var(--panel2);border-radius:14px;border:1px solid transparent;scroll-margin-top:8px}
+  .bps.now{border-color:var(--gold);box-shadow:0 0 0 3px rgba(217,169,74,.12)}
+  .bph{display:flex;align-items:center;gap:10px;margin-bottom:6px} .bph h3{margin:0;font-size:calc(15.5px * var(--fs,1));color:var(--gold2);flex:1;line-height:1.3}
+  .bph small{color:var(--muted);font-size:12px;white-space:nowrap}
+  .bpt p{font-size:calc(14.5px * var(--fs,1));line-height:1.72;margin:0 0 10px}
+  .bpt .bpli{padding-left:14px;position:relative} .bpt .bpli::before{content:"•";position:absolute;left:2px;color:var(--gold2)}
+  .bpt .bpsub{font-size:calc(11.5px * var(--fs,1));letter-spacing:.07em;text-transform:uppercase;color:var(--gold2);margin:16px 0 6px;font-weight:700}
+  .bps.c-essence .bpt p,.bpx.c-essence .bpt p{font-size:calc(16.5px * var(--fs,1));font-style:italic;line-height:1.6}
+  .bpx{margin:12px 0 4px;padding:12px 14px;border-radius:12px;background:var(--pnote,rgba(217,169,74,.08));border-left:3px solid var(--gold);color:var(--pnotetx,var(--soft))}
+  .bpx .tfcap{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--gold2)}
+  .bpx .bpt p{font-size:calc(14.5px * var(--fs,1))}
+  .bpx .bpacts{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+  .bpx .bpacts button{border:none;background:none;color:var(--gold2);font-size:13px;cursor:pointer;padding:2px 0;font-family:inherit;text-decoration:underline;text-underline-offset:3px}
+  .chbp{margin:10px 0 2px;padding:12px 14px;border-radius:14px;background:rgba(217,169,74,.07);border-left:3px solid var(--gold)}
+  .chbp .k{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold2)} .chbp p{margin:6px 0 0;font-style:italic;line-height:1.6}
+  .chread .bps{margin:10px 0}
+  .bpp{border:1px solid var(--gold);background:none;color:var(--gold2);border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap;font-family:inherit}
+  .bpp:hover,.bpp.on{background:var(--gold);color:#1b140a}
   .tfp{border:1px solid var(--gold);background:none;color:var(--gold2);border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap}
   .tfp:hover,.tfp.on{background:var(--gold);color:#1b140a}
   .tfsrc{margin:6px 14px 0;font-size:11.5px;color:var(--muted);line-height:1.45}
@@ -612,13 +637,14 @@
   <div class="grip grip-v" title="Drag to the right to close"><i></i></div>
   <button class="dclose" id="dclose" title="Close" aria-label="Close panel">✕</button>
   <div class="ah"><h2 id="ptitle"></h2><p id="pmeta"></p><div class="tiles" id="tiles"></div></div>
-  <div class="dtabs"><button data-d="list" class="on">Verses</button><button data-d="vocab">Vocabulary</button><button data-d="bm">Bookmarks</button><button data-d="tafsir" id="tabTf" hidden>Tafsir</button><button data-d="facts">Fact-check</button></div>
+  <div class="dtabs"><button data-d="list" class="on">Verses</button><button data-d="vocab">Vocabulary</button><button data-d="bm">Bookmarks</button><button data-d="tafsir" id="tabTf" hidden>Tafsir</button><button data-d="bigpic" id="tabBp" hidden>Big Picture</button><button data-d="facts">Fact-check</button></div>
   <div id="lbar"><span class="lbl2"><span class="fsz" role="group" aria-label="Text size"><button data-fz="-1" title="Smaller text" aria-label="Smaller text">A−</button><b class="fszv">100%</b><button data-fz="1" title="Larger text" aria-label="Larger text">A+</button></span><span class="hide-xs">🔊 Speed</span></span><div class="seg speedSeg"><button data-s="1">1×</button><button data-s="1.25">1.25×</button><button data-s="1.5">1.5×</button></div></div>
   <div id="list"></div>
   <div id="facts"></div>
   <div id="vocab"></div>
   <div id="bmarks"></div>
   <div id="tafsir"></div>
+  <div id="bigpic"></div>
   <footer>Arabic: Uthmani (QuranEnc). English: <span class="transName">Saheeh International</span>. Urdu (Maududi) &amp; transliteration (Tanzil) via
     <a href="https://github.com/risan/quran-json">quran-json</a>. Hotspots hand-mapped in <code>parts*.js</code>.
     Word-by-word: meanings from quran.com, roots from the Quranic Arabic Corpus, root meanings from classical lexicons (Lane's, via Quran-Journey/roots).</footer>
@@ -635,6 +661,7 @@
 <script src="meta.js"></script>
 <script src="clearquran.js"></script>
 <script src="tafsir9.js"></script>
+<script src="bigpic.js"></script>
 <script src="roots_core.js"></script>
 <script src="why.js"></script>
 <script src="words.js"></script>
@@ -720,6 +747,7 @@
     if (tab === 'vocab') renderVocab();
     if (tab === 'bm') renderBm();
     if (tab === 'tafsir') renderTf();
+    if (tab === 'bigpic') renderBp();
     document.querySelectorAll('.dtabs button').forEach(b => b.classList.toggle('on', b.dataset.d === tab));
     $('#btnList').classList.toggle('on', !same && tab === 'list'); $('#btnFacts').classList.toggle('on', !same && tab === 'facts');
   }
@@ -815,12 +843,13 @@
   const wantEnglish = () => transNow() !== 'clear' && (st.voice || 'human') === 'human';   // The Clear Quran is read by the device voice (works offline already)
   function surahAudio(x){
     const ns = Object.keys(x.V).map(Number).sort((a, b) => a - b);
-    const u = ns.map(n => arUrl(x.id, n)).concat(wantEnglish() ? ns.map(n => enUrl(x.id, n)) : []).concat(hasTf(x.id) ? TF[x.id].files : []);
+    const u = ns.map(n => arUrl(x.id, n)).concat(wantEnglish() ? ns.map(n => enUrl(x.id, n)) : []).concat(hasTf(x.id) ? TF[x.id].files : []).concat(bpFile(x.id) ? [bpFile(x.id)] : []);
     return u.map(absUrl);
   }
   const offState = x => { const u = surahAudio(x); return { have: u.filter(k => offKeys.has(k)).length, total: u.length }; };
   // the same recordings are also served with open access by the Islamic Network CDN, by verse number across the Qur'an
   function altUrl(au){
+    const bpa = bpAlt(au); if (bpa) return bpa;
     const m = au.match(/everyayah\.com\/data\/(Alafasy_128kbps|English\/Sahih_Intnl_Ibrahim_Walk_192kbps)\/(\d{3})(\d{3})\.mp3$/); if (!m) return null;
     let g = +m[3]; for (const r of (window.SURAH_INDEX || [])) { if (r[0] === +m[2]) break; g += r[4]; }
     return m[1].startsWith('Alafasy') ? `https://cdn.islamic.network/quran/audio/128/ar.alafasy/${g}.mp3` : `https://cdn.islamic.network/quran/audio/192/en.walk/${g}.mp3`;
@@ -876,6 +905,7 @@
   // a clip ended by itself: in the Verses list, carry on with the next verse (same kind of audio) until the list ends
   function finishClip(){
     const p = playing, ch = chain;
+    if (p && p.bp) return bpNext(p);
     // tafsir: the next verse usually follows straight on in the same file — keep playing, just move the highlight
     if (p && ch && p.kind === 'tf' && audio && !audio.paused && p.k) {
       const [s0, n0] = p.k.split(':').map(Number), nx = nextFor(ch, s0, n0, 1), sg = nx && tfSeg(nx[0], nx[1]);
@@ -960,7 +990,8 @@
   // now-playing pill: shown on the home page, and whenever a verse-by-verse reading runs
   function npUpdate(){
     const el = document.getElementById('np'); if (!el) return;
-    const show = !!(playing && playing.k && (chain || document.body.classList.contains('home'))); el.hidden = !show; if (!show) return;
+    const show = !!(playing && (playing.bp || playing.k && (chain || document.body.classList.contains('home')))); el.hidden = !show; if (!show) return;
+    if (playing.bp) { const g = BP[playing.bp.sid].s[playing.bp.i]; $('#npT').textContent = `${nameOf(playing.bp.sid)} · Big Picture · ${g[1]}`; el.querySelector('[data-np="tog"]').textContent = sessPaused ? '▶' : '⏸'; return; }
     $('#npT').textContent = `${nameOf(+playing.k.split(':')[0])} ${playing.k} · ${playing.kind === 'play' ? 'Arabic' : playing.kind === 'tf' ? 'Tafsir' : 'English'}`;
     el.querySelector('[data-np="tog"]').textContent = sessPaused ? '▶' : '⏸';
   }
@@ -983,6 +1014,7 @@
     npUpdate();
   }
   function skipVerse(d){
+    if (playing && playing.bp) { const { sid, i, where } = playing.bp; if (bpSeg(sid, i + d)) playBp(sid, i + d, true, where); return; }
     if (!playing || !playing.k) return;
     const ch = chain || { kind: playing.kind, mode: 'seq' }, [sid, n] = playing.k.split(':').map(Number), t = nextFor(ch, sid, n, d);
     if (t) playVerse(t[0], t[1], ch);
@@ -1200,6 +1232,96 @@
     const card = tp.closest('.tfv'), [sid, n] = card.dataset.k.split(':').map(Number);
     if (playing && playing.b === tp) return stopAll(); stopAll(); chain = { kind: 'tf', mode: 'tf' }; playTafsir(card, tp, sid, n);
   });
+  // ---------- Big Picture notes (bigpic.js): one-line essence, memory story, story progression, nazm, amūd … read aloud ----------
+  // BIGPIC[sid] = { voice, f: 'bigpic/<sid>.mp3', s: [[kind, heading, [paragraphs], start, end], …] } — one recording per surah, a segment per section
+  const BP = window.BIGPIC || {};
+  const hasBp = sid => !!(BP[sid] && BP[sid].s && BP[sid].s.length);
+  // a recording is looked for next to the page first, then on the GitHub Pages copy of this site
+  const BP_HOST = 'https://arqamsalam.github.io/my-quran/';
+  const bpFile = sid => BP[sid] && BP[sid].f ? BP[sid].f : null;
+  const bpAlt = url => { const m = String(url).match(/(?:^|\/)(bigpic\/\d+\.mp3)$/); return m && !String(url).startsWith(BP_HOST) && !/github\.io$/.test(location.hostname) ? BP_HOST + m[1] : null; };
+  const bpSeg = (sid, i) => { const x = BP[sid], g = x && x.s[i]; return g && x.f && g[4] > g[3] ? { f: bpFile(sid), s: g[3], e: g[4] } : null; };
+  const bpPara = p => p.startsWith('### ') ? `<h4 class="bpsub">${esc(p.slice(4))}</h4>` : p.startsWith('• ') ? `<p class="bpli">${esc(p.slice(2))}</p>` : `<p>${esc(p)}</p>`;
+  const bpBtn = (sid, i, lbl = '▶ Listen') => bpSeg(sid, i) ? `<button class="bpp" data-bp="${sid}:${i}" data-lbl="${lbl}">${lbl}</button>` : '';
+  const bpMin = (sid, i) => { const g = bpSeg(sid, i); return g ? Math.max(1, Math.round((g.e - g.s) / 60)) + ' min' : ''; };
+  const bpCard = (sid, i) => { const [c, h, ps] = BP[sid].s[i];
+    return `<div class="bps c-${c}" data-bpk="${sid}:${i}"><div class="bph"><h3>${esc(h)}</h3><small>${bpMin(sid, i)}</small>${bpBtn(sid, i)}</div><div class="bpt">${ps.map(bpPara).join('')}</div></div>`; };
+  function bpHTML(sid){
+    const x = BP[sid], tot = x.f ? x.s.reduce((a, g) => a + Math.max(0, g[4] - g[3]), 0) : 0;
+    return `<div class="bphead"><div><b>Big Picture · ${esc(nameOf(sid))}</b><small>From your “Quran Surahs Big Picture” notes${x.f ? ` · read by Kokoro (${esc(x.voice || '')}) · ${Math.round(tot / 60)} min` : ' · the recording is being made'}</small></div>${bpBtn(sid, 0, '▶ Listen to all')}</div>
+      <div class="bptoc">${x.s.map((g, i) => `<button data-bpto="${sid}:${i}">${esc(g[1])}</button>`).join('')}</div>` + x.s.map((g, i) => bpCard(sid, i)).join('');
+  }
+  function renderBp(){ const box = $('#bigpic'); if (!cur || !hasBp(S.id)) { box.innerHTML = ''; return; } box.innerHTML = bpHTML(S.id); bpSync(); }
+  // which section of the notes a summary panel of the poster stands for
+  const BP_MAP = [[/essence|in one line/i, ['essence']], [/am[uū]d|central pillar|central axis/i, ['amud']], [/micro/i, ['micro', 'nazm']], [/macro/i, ['macro', 'nazm', 'place']],
+    [/\bnazm\b/i, ['micro', 'nazm']], [/memory story|the story/i, ['story']], [/progression|flow|start to end|how the surah/i, ['prog']], [/\bhook\b/i, ['hook']],
+    [/\bname\b/i, ['name']], [/place in|zoom|big picture|group/i, ['place', 'macro']]];
+  function bpFor(sid, label){ const x = BP[sid]; if (!x) return -1;
+    for (const [re, cs] of BP_MAP) if (re.test(label)) { for (const c of cs) { const i = x.s.findIndex(g => g[0] === c); if (i >= 0) return i; } return -1; }
+    return -1; }
+  function bpPopHTML(sid, label){
+    const i = bpFor(sid, label); if (i < 0) return '';
+    const [c, h, ps] = BP[sid].s[i], words = ps.join(' ').split(/\s+/).length, short = words < 260, show = short ? ps : ps.slice(0, 2);
+    return `<div class="bpx c-${c}" data-bpk="${sid}:${i}"><div class="tfcap"><span>📘 Big Picture notes · ${esc(h)}</span>${bpBtn(sid, i)}</div>
+      <div class="bpt">${show.map(bpPara).join('')}</div><div class="bpacts">${short ? '' : `<button data-bpmore>Read the whole section (${words.toLocaleString()} words) ›</button>`}<button data-bpgo>All Big Picture notes ›</button></div></div>`;
+  }
+  // play one section; with `all` it carries on to the next sections, also with the screen locked
+  function bpCardFor(sid, i, where){ const sel = `[data-bpk="${sid}:${i}"]`;
+    return (where === 'pop' ? pop.querySelector(sel) : where === 'home' ? document.querySelector('#home ' + sel) : $('#bigpic').querySelector(sel)) || null; }
+  function playBp(sid, i, all, where, b){
+    const sg = bpSeg(sid, i); if (!sg) return;
+    const card = bpCardFor(sid, i, where); b = b || (card && card.querySelector('.bpp'));
+    stopAll(); nowK = null;
+    const failMsg = () => { if (card) card.insertAdjacentHTML('beforeend', '<p class="vaudio">The Big Picture recording could not load here.</p>'); };
+    const go = (u, onFail) => { playFile(card, b, 'bp', u, onFail, { f: u, s: sg.s, e: sg.e }); playing.bp = { sid, i, all, where }; bpMark(); bpMeta(); };
+    const alt = bpAlt(sg.f);
+    go(BP[sid].alt && alt ? alt : sg.f, alt && !BP[sid].alt ? () => { BP[sid].alt = true; go(alt, failMsg); } : failMsg);
+  }
+  function bpNext(p){
+    const { sid, i, all, where } = p.bp, nx = all && bpSeg(sid, i + 1);
+    if (!nx) return stopAll();
+    if (audio && !audio.paused && (audio.__file === nx.f || audio.__file === bpAlt(nx.f)) && Math.abs(audio.currentTime - nx.s) < 1.5) {      // the next section follows straight on in the same file
+      setBtn(p.b, false, 'bp'); const card = bpCardFor(sid, i + 1, where), b = card && card.querySelector('.bpp');
+      playing = { card, b, kind: 'bp', k: null, bp: { sid, i: i + 1, all, where } }; audio.__end = nx.e; setBtn(b, true, 'bp'); bpMark(); bpMeta(); return;
+    }
+    playBp(sid, i + 1, true, where);
+  }
+  function bpMark(){
+    document.querySelectorAll('.bps.now, .bpx.now').forEach(c => c.classList.remove('now'));
+    const p = playing; if (!p || !p.bp) return;
+    if (p.card) { p.card.classList.add('now'); if (p.bp.all && !document.hidden && p.card.offsetParent) p.card.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+  }
+  // the tab was redrawn: light up the section being read again
+  function bpSync(){
+    const p = playing; if (!p || !p.bp || p.bp.where !== 'tab') return;
+    const card = bpCardFor(p.bp.sid, p.bp.i, 'tab'); if (!card || card === p.card) return;
+    p.card = card; p.b = card.querySelector('.bpp'); setBtn(p.b, true, 'bp'); card.classList.add('now');
+  }
+  function bpMeta(){
+    const p = playing; if (!p || !p.bp) return;
+    if ('mediaSession' in navigator) try {
+      navigator.mediaSession.metadata = new MediaMetadata({ title: `${nameOf(p.bp.sid)} · ${BP[p.bp.sid].s[p.bp.i][1]}`, artist: 'Big Picture notes · Kokoro', album: "Qur'an Memory Stories",
+        artwork: [{ src: new URL('icons/icon-512.png', location.href).href, sizes: '512x512', type: 'image/png' }] });
+      navigator.mediaSession.playbackState = 'playing';
+    } catch (_) {}
+    npUpdate();
+  }
+  // one click handler for every place the notes appear: the tab, a poster's summary panel, the home page
+  function bpClick(e, where){
+    const t = e.target.closest('[data-bpto]');
+    if (t) { e.stopPropagation(); const [sid, i] = t.dataset.bpto.split(':').map(Number), c = bpCardFor(sid, i, where); c && c.scrollIntoView({ block: 'start', behavior: 'smooth' }); return true; }
+    const b = e.target.closest('.bpp');
+    if (b) { e.stopPropagation(); if (playing && playing.b === b) { stopAll(); return true; }
+      const [sid, i] = b.dataset.bp.split(':').map(Number), all = where !== 'pop'; playBp(sid, i, all, where, b); return true; }
+    const box = e.target.closest('.bpx');
+    if (box && e.target.closest('[data-bpmore]')) { e.stopPropagation(); const [sid, i] = box.dataset.bpk.split(':').map(Number);
+      box.querySelector('.bpt').innerHTML = BP[sid].s[i][2].map(bpPara).join(''); e.target.closest('[data-bpmore]').remove(); return true; }
+    if (box && e.target.closest('[data-bpgo]')) { e.stopPropagation(); const [sid, i] = box.dataset.bpk.split(':').map(Number); hidePop(true);
+      $('#drawer').classList.remove('open'); openDrawer('bigpic'); setTimeout(() => { const c = bpCardFor(sid, i, 'tab'); c && c.scrollIntoView({ block: 'start' }); }, 60); return true; }
+    return false;
+  }
+  $('#bigpic').addEventListener('click', e => bpClick(e, 'tab'));
+  pop.addEventListener('click', e => bpClick(e, 'pop'), true);
   // ---------- bookmarks ----------
   // st.bm = { "surah:verse": 1 }. The same choice everywhere: popup, Verses list and the Bookmarks tab.
   function toggleBm(k){
@@ -1624,7 +1746,7 @@
   // hovering another panel replaces it after a short pause, so you can still move the mouse into the popup to scroll.
   let pinned = false, hideT = null, swapT = null, activeEl = null, lastXY = [0, 0];
   function showPop(spot, el, xy){
-    if (playing && (!chain || chain.mode === 'pop')) stopAll();   // the cards are about to be replaced (a list/bookmark reading carries on)
+    if (playing && (playing.bp ? playing.bp.where === 'pop' : !chain || chain.mode === 'pop')) stopAll();   // the cards are about to be replaced (a list/bookmark reading carries on)
     clearTimeout(hideT); clearTimeout(swapT);
     if (activeEl && activeEl !== el) activeEl.classList.remove('active');
     activeEl = el; el.classList.add('active');
@@ -1638,6 +1760,7 @@
     const chipList = mentioned.length <= 24 ? mentioned.map(n => [n, n]) : compress(mentioned);
     const body = meta
       ? `<div class="mlead${spot.note ? '' : ' empty'}">${spot.note ? esc(spot.note) : 'This part of the poster sums up the surah. It doesn’t picture a particular verse.'}</div>
+        ${bpPopHTML(sid, spot.label)}
         ${chipList.length || xref.length ? `<div class="sect">Verses it mentions — tap one to read it</div><div class="mchips">${chipList.map(([a, b]) => `<button class="vchip" data-r="${a}-${b}">${sid}:${a === b ? a : a + '–' + b}</button>`).join('')}${xref.map(([a, b]) => `<button class="vchip" data-x="${a}:${b}">${nameOf(a)} ${a}:${b}</button>`).join('')}</div><div class="mverses"></div>` : ''}`
       : hidden
       ? `<div class="quiz"><p>🧠 <b>Self-test.</b> Look at the highlighted panel. Which verses does it show? Recall the verse numbers, the meaning or the Arabic, then check yourself.</p>
@@ -1687,7 +1810,7 @@
     clearTimeout(swapT);
     if (pinned && !force) return;
     clearTimeout(hideT);
-    hideT = setTimeout(() => { if (playing && ((!pinned && !chain) || (chain && chain.mode === 'pop'))) stopAll(); if (!wPinned || pop.contains(wPinned)) hideWord(true); pop.classList.remove('open'); activeEl && activeEl.classList.remove('active'); activeEl = null; pinned = false; }, force ? 0 : 250);
+    hideT = setTimeout(() => { if (playing && (playing.bp ? playing.bp.where === 'pop' : (!pinned && !chain) || (chain && chain.mode === 'pop'))) stopAll(); if (!wPinned || pop.contains(wPinned)) hideWord(true); pop.classList.remove('open'); activeEl && activeEl.classList.remove('active'); activeEl = null; pinned = false; }, force ? 0 : 250);
   }
   // Touch screens send fake mouse-hover events with every tap. Hover behaviour is for real mice only;
   // on a finger tap the panel's click handler opens (and pins) the popup instead.
@@ -2075,7 +2198,7 @@
   // the offline button of a surah's panel
   function offBtn(x){
     if (!hasCaches) return '';
-    const o = offState(x), what = `Arabic${wantEnglish() ? ' + English' : ''}${hasTf(x.id) ? ' + tafsir' : ''}`;
+    const o = offState(x), what = `Arabic${wantEnglish() ? ' + English' : ''}${hasTf(x.id) ? ' + tafsir' : ''}${bpFile(x.id) ? ' + Big Picture' : ''}`;
     if (saving === x.id) return `<button class="btn off" data-off="cancel">⏳ Saving… <span class="offp">0%</span> · Stop</button>`;
     if (o.total && o.have === o.total) return `<button class="btn off done" data-off="remove" title="Remove the saved audio from this device">✓ Saved offline · Remove</button>`;
     return `<button class="btn off" data-off="save" title="Download the ${what} audio to this device: plays instantly, also without a connection">⬇ Save for offline${o.have ? ` (${Math.round(o.have / o.total * 100)}% saved)` : ''} · ${what}</button>`;
@@ -2093,12 +2216,15 @@
     const r = SI.find(q => q[0] === id), [, name, ar, mean, vc, type] = r, x = inApp(id);
     const juz = JUZ.map((j, k) => [k + 1, ...j]).filter(j => j[1] === id).map(([k]) => 'Juz ' + k).join(', ');
     const head = `<div class="chh"><div><span class="arn">${ar}</span><h3>${id}. ${esc(name)}</h3><p>${esc(mean)} · ${vc} verses · ${type === 'M' ? 'revealed in Makkah' : 'revealed in Madinah'}${juz ? ' · ' + juz + ' begins here' : ''}</p></div><button class="chx" aria-label="Close" title="Close">✕</button></div>`;
-    if (!x) return `<div class="chamber" data-id="${id}">${head}<p class="soon">The memory-story posters for ${esc(name)} haven't been added yet. When they are, this surah lights up on the road with its posters, audio and your bookmarks.</p></div>`;
+    const ess = hasBp(id) ? BP[id].s.find(g => g[0] === 'essence') : null;
+    const bpBox = hasBp(id) ? `<div class="chbp">${ess ? `<span class="k">One-line essence</span><p>${esc(ess[2].filter(q => !q.startsWith('### ')).join(' '))}</p>` : ''}</div>` : '';
+    const bpBtns = hasBp(id) ? `<button class="btn" data-bpread>📘 Big Picture notes</button>${bpSeg(id, 0) ? `<button class="btn bpp" data-bp="${id}:0" data-lbl="🎧 Listen · Big Picture">🎧 Listen · Big Picture</button>` : ''}` : '';
+    if (!x) return `<div class="chamber" data-id="${id}">${head}${bpBox}<p class="soon">The memory-story posters for ${esc(name)} haven't been added yet. When they are, this surah lights up on the road with its posters, audio and your bookmarks.</p>${bpBtns ? `<div class="cha">${bpBtns}</div><div class="chread" hidden></div>` : ''}</div>`;
     const s = surahStats(x);
     return `<div class="chamber" data-id="${id}">${head}
       <div class="cha"><a class="btn gold" href="#${x.hash(s.nx.id)}">${s.d ? 'Continue' : 'Start'} · poster ${s.nx.id} ›</a>
         <button class="btn" data-listen="play">▶ Listen · Arabic</button><button class="btn" data-listen="en">🔊 Listen · English</button>${hasTf(id) ? '<button class="btn" data-listen="tf">📖 Listen · Tafsir</button>' : ''}
-        <a class="btn" href="#${x.hash(x.P[0].id)}" data-tour>🧭 Guided tour</a>${offBtn(x)}</div>
+        <a class="btn" href="#${x.hash(x.P[0].id)}" data-tour>🧭 Guided tour</a>${bpBtns}${offBtn(x)}</div>${bpBox}<div class="chread" hidden></div>
       <div class="chs">${x.P.map(p => `<a class="pp ${isDone(x, p) ? 'done' : ''}" href="#${x.hash(p.id)}"><img loading="lazy" src="${thumb(p)}" alt=""><span class="pn">${p.id}</span><span class="pr">Verses ${p.range[0]}–${p.range[1]}</span><span class="pt">${esc(p.title)}</span></a>`).join('')}</div>
       <div class="chm"><div><b>★ Bookmarks · ${s.bm.length}</b>${s.bm.length ? s.bm.slice(0, 40).map(n => `<button class="vchipx" data-n="${n}">${id}:${n}</button>`).join('') : '<span class="none">None yet — tap the bookmark on any verse to keep it here.</span>'}</div>
         <div><b>✎ Vocabulary</b>${s.voc} word${s.voc === 1 ? '' : 's'}${s.voc ? '<button class="mini" data-vocab>Review ›</button>' : ''}</div>
@@ -2195,6 +2321,9 @@
       const ch = e.target.closest('.chamber'); if (!ch) return;
       const id = +ch.dataset.id, x = inApp(id);
       if (e.target.closest('.chx')) { closeCh(); return requestAnimationFrame(drawRoad); }
+      if (e.target.closest('[data-bpread]')) { const r = ch.querySelector('.chread'); r.hidden = !r.hidden; if (!r.hidden && !r.innerHTML) r.innerHTML = BP[id].s.map((g, i) => bpCard(id, i)).join('');
+        if (playing && playing.bp && playing.bp.where === 'home') { const c = bpCardFor(playing.bp.sid, playing.bp.i, 'home'); if (c) { playing.card = c; c.classList.add('now'); } } requestAnimationFrame(drawRoad); return; }
+      if (bpClick(e, 'home')) return;
       const vc = e.target.closest('.vchipx'); if (vc) return gotoVerse(x, +vc.dataset.n);
       const ls = e.target.closest('[data-listen]'); if (ls) { const first = Math.min(...Object.keys(x.V).map(Number)); return playVerse(id, first, { kind: ls.dataset.listen, mode: ls.dataset.listen === 'tf' ? 'tf' : 'seq' }); }
       if (e.target.closest('[data-tour]')) { tourNext = true; return; }
@@ -2240,7 +2369,7 @@
   // ---------- render a part ----------
   const baseLabel = l => l.replace(/ \((scene|signposts|sky|garden)\)$/, '');
   function render(p){
-    endTour(); if (!chain) stopAll(); cur = p; curMeta = metaSet(S.id, p); hidePop(true);
+    endTour(); if (!chain && !(playing && playing.bp && playing.bp.where !== 'pop')) stopAll(); cur = p; curMeta = metaSet(S.id, p); hidePop(true);
     [...tabs.children].forEach(b => b.classList.toggle('active', +b.dataset.i === p.id));
     const act = tabs.querySelector('.active'); act && act.scrollIntoView({ block: 'nearest', inline: 'center' });
     document.documentElement.style.setProperty('--ratio', p.w / p.h);
@@ -2306,7 +2435,7 @@
       list.appendChild(row);
     }
     list.scrollTop = 0;
-    renderFacts(p); syncDone(); updateFsBar(); vocabCount(); bmCount(); $('#tabTf').hidden = !hasTf(S.id); if ($('#drawer').dataset.tab === 'tafsir') { if (hasTf(S.id)) renderTf(); else openDrawer('list'); } syncPlaying(); if ($('#drawer').dataset.tab === 'vocab') renderVocab(); if ($('#drawer').dataset.tab === 'bm') renderBm();
+    renderFacts(p); syncDone(); updateFsBar(); vocabCount(); bmCount(); $('#tabTf').hidden = !hasTf(S.id); if ($('#drawer').dataset.tab === 'tafsir') { if (hasTf(S.id)) renderTf(); else openDrawer('list'); } $('#tabBp').hidden = !hasBp(S.id); if ($('#drawer').dataset.tab === 'bigpic') { if (hasBp(S.id)) renderBp(); else openDrawer('list'); } syncPlaying(); if ($('#drawer').dataset.tab === 'vocab') renderVocab(); if ($('#drawer').dataset.tab === 'bm') renderBm();
     st.last = '#' + S.hash(p.id); save();
     if (pendingVerse != null) {
       const n = pendingVerse; pendingVerse = null;

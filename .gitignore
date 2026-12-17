@@ -1,3 +1,8 @@
 clearquran.js
 tafsir9.js
 tafsir/
+
+# Big Picture notes + recordings: the owner's own study notes, kept out until they choose to publish them
+bigpic.js
+bigpic/
+__pycache__/
