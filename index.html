@@ -435,7 +435,7 @@
   .chx{border:1px solid var(--line);background:var(--panel2);color:var(--gold2);border-radius:9px;width:32px;height:32px;cursor:pointer;flex:none}
   .cha{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 12px}
   .cha .btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:999px;padding:8px 14px;font-size:13.5px;cursor:pointer;text-decoration:none;font-family:inherit}
-  .cha .btn:hover{border-color:var(--gold)} .cha .btn.gold{background:var(--gold);border-color:var(--gold);color:#1b140a;font-weight:700}
+  .cha .btn:hover{border-color:var(--gold)} .cha .btn.off.done{border-color:var(--done);color:var(--done)} .cha .btn.gold{background:var(--gold);border-color:var(--gold);color:#1b140a;font-weight:700}
   .chs{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 8px;scroll-snap-type:x proximity}
   .pp{position:relative;flex:none;width:118px;scroll-snap-align:start;text-decoration:none;color:var(--text)}
   .pp img{width:118px;height:150px;object-fit:cover;object-position:top;border-radius:10px;border:1px solid var(--line);display:block;background:var(--thbg)}
@@ -587,6 +587,7 @@
   <div class="rowc"><label><input type="checkbox" id="optTr"> Transliteration</label></div>
   <div class="rowc"><label><input type="checkbox" id="optShow"> Show hotspot outlines</label></div>
   <div class="rowc"><span>Text size</span><span class="fsz" role="group" aria-label="Text size"><button data-fz="-1" title="Smaller text" aria-label="Smaller text">A−</button><b class="fszv">100%</b><button data-fz="1" title="Larger text" aria-label="Larger text">A+</button></span></div>
+  <div class="rowc" style="flex-wrap:wrap;gap:6px"><span>Offline audio</span><small id="offSum" style="flex:1;min-width:160px;color:var(--muted)"></small><button id="offClear" class="seg" hidden style="padding:4px 10px;cursor:pointer;background:var(--panel2);color:var(--text)">Clear</button></div>
   <div class="rowc"><span>Arabic size</span><input type="range" id="optSize" min="18" max="40" value="24"></div>
   <div class="rowc"><span>English voice</span>
     <div class="seg" id="voiceMode"><button data-v="human" class="on">Human</button><button data-v="device">Device</button></div></div>
@@ -707,6 +708,9 @@
   document.addEventListener('click', e => { const b = e.target.closest('.fsz button'); if (!b) return; e.stopPropagation(); e.preventDefault();
     st.fs = Math.round((fsNow() + .1 * +b.dataset.fz) * 10) / 10; save(); applyFs(); }, true);
   new MutationObserver(() => { if (pop.querySelector('.fsz')) applyFs(); }).observe(pop, { childList: true });
+  $('#offClear').onclick = async e => { e.stopPropagation(); if (!confirm('Remove all saved offline audio from this device?')) return;
+    try { await caches.delete(OFF); } catch (_) {} offKeys.clear(); blobs.forEach(u => URL.revokeObjectURL(u)); blobs.clear(); offUI(); };
+  $('#btnSet').addEventListener('click', () => offUI());
   $('#optSize').oninput = e => { st.size = +e.target.value; save(); applySettings(); };
   $('#btnSet').onclick = e => { e.stopPropagation(); $('#settings').classList.toggle('open'); $('#btnSet').classList.toggle('on'); };
   // drawer with two panes: the verse list and the fact-check notes
@@ -787,6 +791,76 @@
   // Android keep playing with the screen locked; the lock screen gets the verse name and ⏮ ⏯ ⏭ controls.
   let audio = null, playing = null, chain = null, player = null, playTok = 0, sessPaused = false, nowK = null;
   const getPlayer = () => player || (player = new Audio());
+  // ---------- offline audio: whole surahs saved in the browser's Cache Storage; played back as blob URLs ----------
+  const OFF = 'qms-audio-v1', offKeys = new Set(), blobs = new Map(), hasCaches = 'caches' in window;
+  const absUrl = u => new URL(u, location.href).href;
+  if (hasCaches) caches.open(OFF).then(c => c.keys()).then(ks => { ks.forEach(r => offKeys.add(r.url)); offUI(); }).catch(() => {});
+  async function blobFor(au){
+    if (blobs.has(au)) return blobs.get(au);
+    const r = await (await caches.open(OFF)).match(au); if (!r) throw new Error('not saved');
+    const u = URL.createObjectURL(await r.blob()); blobs.set(au, u);
+    for (const [k2, u2] of blobs) { if (blobs.size <= 40) break; if (player && player.src === u2) continue; URL.revokeObjectURL(u2); blobs.delete(k2); }
+    return u;
+  }
+  // get the next few saved clips ready, so a chain moves on with no gap (also with the screen locked)
+  function warmNext(){
+    if (!chain || !playing || !playing.k || !offKeys.size) return;
+    const [sid, n] = playing.k.split(':').map(Number), want = [];
+    let s0 = sid, n0 = n;
+    for (let i = 0; i < 3; i++) { const t = nextFor(chain, s0, n0, 1); if (!t) break; [s0, n0] = t;
+      want.push(absUrl(chain.kind === 'play' ? arUrl(s0, n0) : chain.kind === 'tf' ? (tfSeg(s0, n0) || {}).f || '' : enUrl(s0, n0))); }
+    want.filter(u => u && offKeys.has(u) && !blobs.has(u)).reduce((p, u) => p.then(() => blobFor(u)).catch(() => {}), Promise.resolve());
+  }
+  function warm(urls){ urls.map(absUrl).filter(u => offKeys.has(u) && !blobs.has(u)).slice(0, 12).reduce((p, u) => p.then(() => blobFor(u)).catch(() => {}), Promise.resolve()); }
+  const wantEnglish = () => transNow() !== 'clear' && (st.voice || 'human') === 'human';   // The Clear Quran is read by the device voice (works offline already)
+  function surahAudio(x){
+    const ns = Object.keys(x.V).map(Number).sort((a, b) => a - b);
+    const u = ns.map(n => arUrl(x.id, n)).concat(wantEnglish() ? ns.map(n => enUrl(x.id, n)) : []).concat(hasTf(x.id) ? TF[x.id].files : []);
+    return u.map(absUrl);
+  }
+  const offState = x => { const u = surahAudio(x); return { have: u.filter(k => offKeys.has(k)).length, total: u.length }; };
+  // the same recordings are also served with open access by the Islamic Network CDN, by verse number across the Qur'an
+  function altUrl(au){
+    const m = au.match(/everyayah\.com\/data\/(Alafasy_128kbps|English\/Sahih_Intnl_Ibrahim_Walk_192kbps)\/(\d{3})(\d{3})\.mp3$/); if (!m) return null;
+    let g = +m[3]; for (const r of (window.SURAH_INDEX || [])) { if (r[0] === +m[2]) break; g += r[4]; }
+    return m[1].startsWith('Alafasy') ? `https://cdn.islamic.network/quran/audio/128/ar.alafasy/${g}.mp3` : `https://cdn.islamic.network/quran/audio/192/en.walk/${g}.mp3`;
+  }
+  let saving = null;
+  async function saveOffline(x, onp){
+    if (!hasCaches) throw new Error('This browser cannot store audio for offline use.');
+    try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (_) {}
+    const c = await caches.open(OFF), urls = surahAudio(x).filter(u => !offKeys.has(u)), total = urls.length;
+    let i = 0, done = 0, bytes = 0, fails = 0; saving = x.id;
+    const worker = async () => {
+      while (i < urls.length && saving === x.id) {
+        const u = urls[i++]; let ok = false;
+        for (const src of [u, altUrl(u)].filter(Boolean)) {
+          try { const r = await fetch(src, { mode: 'cors', credentials: 'omit' }); if (!r.ok) continue;
+            const blob = await r.blob(); if (blob.size < 500) continue;
+            await c.put(u, new Response(blob, { headers: { 'Content-Type': 'audio/mpeg' } })); bytes += blob.size; offKeys.add(u); ok = true; break; } catch (_) {}
+        }
+        if (!ok) fails++; done++; onp && onp(done, total, bytes, fails);
+      }
+    };
+    await Promise.all([worker(), worker(), worker(), worker()]);
+    const cancelled = saving !== x.id; saving = null; offUI();
+    return { done, total, bytes, fails, cancelled };
+  }
+  async function removeOffline(x){
+    const c = await caches.open(OFF);
+    for (const u of surahAudio(x).concat(Object.keys(x.V).map(n => absUrl(enUrl(x.id, +n))))) if (offKeys.has(u)) { await c.delete(u); offKeys.delete(u); if (blobs.has(u)) { URL.revokeObjectURL(blobs.get(u)); blobs.delete(u); } }
+    offUI();
+  }
+  const mb = b => (b / 1048576).toFixed(b > 104857600 ? 0 : 1) + ' MB';
+  // Settings line: what is saved, and a button to clear it
+  async function offUI(){
+    const el = document.getElementById('offSum'); if (!el) return;
+    if (!hasCaches) { el.textContent = 'Not available in this browser.'; return; }
+    const full = SURAHS.filter(x => { const o = offState(x); return o.total && o.have === o.total; });
+    let used = ''; try { const e = await navigator.storage.estimate(); if (e && e.usage) used = ' · ' + mb(e.usage) + ' used'; } catch (_) {}
+    el.textContent = offKeys.size ? `${full.length} surah${full.length === 1 ? '' : 's'} saved${used}` : 'Nothing saved yet — use “Save for offline” on a surah (home page).';
+    const b = document.getElementById('offClear'); if (b) b.hidden = !offKeys.size;
+  }
   const pad3 = x => String(x).padStart(3, '0');
   const setBtn = (b, on, kind) => { if (!b || !b.isConnected) return; if (b.dataset.lbl) { b.textContent = on ? '■ Stop' : b.dataset.lbl; b.classList.toggle('on', on); return; } b.innerHTML = on ? svg(kind === 'play' ? 'pause' : 'stop') : svg(kind === 'play' ? 'play' : 'speak') + (kind === 'en' ? '<span class="lbl">EN</span>' : ''); b.classList.toggle('on', on); };
   function stopAll(){
@@ -818,11 +892,18 @@
   const tfSeg = (sid, n) => { const t = TF[sid], g = t && t.seg && t.seg[n]; return g ? { f: t.files[g[0]], s: g[1], e: g[2] } : null; };
   function nextFor(ch, sid, n, d){
     if (ch.mode === 'bm') return nextBm(sid, n, d);
+    if (ch.mode === 'pop') {           // the verses shown in the open popup, top to bottom
+      const cards = [...pop.querySelectorAll('.verse')], i = cards.findIndex(c => c.dataset.k === `${sid}:${n}`);
+      for (let j = i + d; i >= 0 && j >= 0 && j < cards.length; j += d) { const [s2, n2] = cards[j].dataset.k.split(':').map(Number); if (ch.kind !== 'tf' || tfSeg(s2, n2)) return [s2, n2]; }
+      return null;
+    }
     if (ch.kind === 'tf') return tfSeg(sid, n + d) ? [sid, n + d] : null;      // the tafsir reading stays inside the surah
     return nextVerse(sid, n, d);
   }
   function continueTf(sid, n, sg, ch){
-    const k = `${sid}:${n}`, card = rowFor(k, ch.mode), b = card && card.querySelector('[data-a="tf"]');
+    const k = `${sid}:${n}`, card = rowFor(k, ch.mode);
+    if (card && ch.mode === 'pop' && !card.querySelector('.tfx')) toggleTf(card);
+    const b = card && card.querySelector('[data-a="tf"]');
     if (playing) setBtn(playing.b, false, 'tf');
     nowK = k; playing = { card, b, kind: 'tf', k }; audio.__end = sg.e; setBtn(b, true, 'tf'); mediaMeta(k, 'tf');
     if (card && !document.hidden) card.scrollIntoView({ block: 'center', behavior: 'smooth' });
@@ -844,9 +925,11 @@
     const ns = Object.keys(st.bm).filter(k => +k.split(':')[0] === sid).map(k => +k.split(':')[1]).sort((a, b) => a - b);
     const t = d > 0 ? ns.find(x => x > n) : ns.reverse().find(x => x < n); return t ? [sid, t] : null;
   }
-  const rowFor = (k, mode) => mode === 'bm' ? $('#bmarks').querySelector(`.verse[data-k="${k}"]`) : mode === 'tf' ? $('#tafsir').querySelector(`.tfv[data-k="${k}"]`) : list.querySelector(`.row[data-k="${k}"]`);
+  const rowFor = (k, mode) => mode === 'pop' ? pop.querySelector(`.verse[data-k="${k}"]`) : mode === 'bm' ? $('#bmarks').querySelector(`.verse[data-k="${k}"]`) : mode === 'tf' ? $('#tafsir').querySelector(`.tfv[data-k="${k}"]`) : list.querySelector(`.row[data-k="${k}"]`);
   function playVerse(sid, n, ch){
-    const k = `${sid}:${n}`, card = rowFor(k, ch.mode), b = card && card.querySelector(`[data-a="${ch.kind}"]`), v = verseOf(sid, n);
+    const k = `${sid}:${n}`, card = rowFor(k, ch.mode);
+    if (card && ch.kind === 'tf' && ch.mode === 'pop' && !card.querySelector('.tfx')) toggleTf(card);
+    const b = card && card.querySelector(`[data-a="${ch.kind}"]`), v = verseOf(sid, n);
     stopAll(); chain = ch;
     if (card && !document.hidden) card.scrollIntoView({ block: 'center', behavior: 'smooth' });
     if (ch.kind === 'play') playArabic(card, b, sid, n); else if (ch.kind === 'tf') playTafsir(card, b, sid, n); else readEnglish(card, b, sid, n, v);
@@ -911,32 +994,41 @@
     on('nexttrack', () => skipVerse(1)); on('previoustrack', () => skipVerse(-1)); on('stop', () => stopAll());
   }
   function playFile(card, b, kind, url, onFail, seg){
-    const a = getPlayer(), tok = ++playTok, k = nowK;
+    const a = getPlayer(), tok = ++playTok, k = nowK, au = absUrl(url);
     a.onended = a.onpause = a.onerror = a.ontimeupdate = null;
-    if (!seg || a.__file !== url) { a.src = url; a.__file = url; }
     audio = a; playing = { card, b, kind, k }; setBtn(b, true, kind);
     a.__end = seg ? seg.e : Infinity;
-    if (seg) { const go = () => { try { a.currentTime = seg.s; } catch (_) {} }; if (a.readyState >= 1) go(); else a.addEventListener('loadedmetadata', go, { once: true });
-      a.ontimeupdate = () => { if (tok === playTok && audio === a && a.currentTime >= a.__end - 0.06) { tok === playTok && finishClip(); } }; }
     if (kind === 'en' && card) { const en = card.querySelector('.en'); en && en.classList.add('speaking'); }
-    a.playbackRate = kind === 'play' ? 1 : speed(); try { a.defaultPlaybackRate = a.playbackRate; } catch (_) {}
     a.onended = () => { if (tok === playTok && audio === a) finishClip(); };
     // a pause the person makes (or the system makes) mid-verse stops; the lock-screen pause only pauses (sessPaused)
     a.onpause = () => { if (tok === playTok && audio === a && !a.ended && !sessPaused && a.currentTime > 0) stopAll(); };
     let failed = false; const fail = () => { if (failed || tok !== playTok || audio !== a) return; failed = true; const ch = chain; stopAll(); chain = ch; onFail(); if (!playing) chain = null; };
-    a.onerror = fail; a.play().catch(e => { if (!e || e.name !== 'AbortError') fail(); });
+    const start = src => {
+      if (tok !== playTok || audio !== a) return;
+      if (!seg || a.__file !== url) { a.src = src; a.__file = url; }
+      if (seg) { const go = () => { try { a.currentTime = seg.s; } catch (_) {} }; if (a.readyState >= 1) go(); else a.addEventListener('loadedmetadata', go, { once: true });
+        a.ontimeupdate = () => { if (tok === playTok && audio === a && a.currentTime >= a.__end - 0.06) finishClip(); }; }
+      a.playbackRate = kind === 'play' ? 1 : speed(); try { a.defaultPlaybackRate = a.playbackRate; } catch (_) {}
+      a.onerror = fail; a.play().catch(e => { if (!e || e.name !== 'AbortError') fail(); });
+    };
+    // saved for offline: play it from this device (instant, and works without a connection)
+    const bl = blobs.get(au);
+    if (bl || !offKeys.has(au) || (seg && a.__file === url)) start(bl || url); else blobFor(au).then(start, () => start(url));
     mediaMeta(k, kind);
+    warmNext();
   }
+  const arUrl = (sid, n) => `https://everyayah.com/data/Alafasy_128kbps/${pad3(sid)}${pad3(n)}.mp3`;
+  const enUrl = (sid, n) => `https://everyayah.com/data/English/Sahih_Intnl_Ibrahim_Walk_192kbps/${pad3(sid)}${pad3(n)}.mp3`;
   function playArabic(card, b, sid, n){
     nowK = `${sid}:${n}`;
-    playFile(card, b, 'play', `https://everyayah.com/data/Alafasy_128kbps/${pad3(sid)}${pad3(n)}.mp3`,
+    playFile(card, b, 'play', arUrl(sid, n),
       () => note(card, `The recitation could not load here — <a href="https://quran.com/${sid}/${n}" target="_blank" rel="noopener">listen on quran.com ↗</a>`));
   }
   function readEnglish(card, b, sid, n, v){
     nowK = `${sid}:${n}`;
     if (transNow() === 'clear') { if (!speakDevice(card, b, v)) note(card, 'This browser has no built-in voice to read The Clear Quran aloud.'); return; }
     if ((st.voice || 'human') === 'human')
-      playFile(card, b, 'en', `https://everyayah.com/data/English/Sahih_Intnl_Ibrahim_Walk_192kbps/${pad3(sid)}${pad3(n)}.mp3`, () => {
+      playFile(card, b, 'en', enUrl(sid, n), () => {
         if (!speakDevice(card, b, v)) note(card, 'The English recording could not load, and this browser has no built-in voice.');
         else note(card, 'The human recording could not load here, so your device’s best voice is reading instead. You can choose the voice in ⚙ Settings.');
       });
@@ -1059,7 +1151,7 @@
     if (go) { e.stopPropagation(); if (innerWidth <= 760) closeDrawerNow(); return gotoVerse(S, +go.dataset.go); }
     const tp = e.target.closest('.tfp');
     if (tp) { e.stopPropagation(); const card = tp.closest('.verse'), [sid, n] = card.dataset.k.split(':').map(Number);
-      if (playing && playing.b === tp) return stopAll(); stopAll(); if (box.id === 'bmarks') chain = { kind: 'tf', mode: 'bm' }; return playTafsir(card, tp, sid, n); }
+      if (playing && playing.b === tp) return stopAll(); stopAll(); chain = { kind: 'tf', mode: box.id === 'bmarks' ? 'bm' : 'pop' }; return playTafsir(card, tp, sid, n); }
     const b = e.target.closest('.vb'); if (!b) { if (!e.target.closest('.vmenu')) box.querySelectorAll('.vmenu.open').forEach(m => m.classList.remove('open')); return; }
     e.stopPropagation();
     const card = b.closest('.verse'), k = card.dataset.k, [sid, n] = k.split(':').map(Number), v = verseOf(sid, n), a = b.dataset.a;
@@ -1067,7 +1159,7 @@
     if (a === 'play' || a === 'en') {
       if (playing && playing.card === card && playing.kind === a) { stopAll(); return; }
       stopAll();
-      if (box.id === 'bmarks') chain = { kind: a, mode: 'bm' };      // in Bookmarks: carry on to the next bookmarked verse
+      chain = { kind: a, mode: box.id === 'bmarks' ? 'bm' : 'pop' };      // carries on: to the next bookmark, or to the popup's next verse
       if (a === 'play') playArabic(card, b, sid, n); else readEnglish(card, b, sid, n, v);
     } else if (a === 'bm') {
       toggleBm(k);
@@ -1532,7 +1624,7 @@
   // hovering another panel replaces it after a short pause, so you can still move the mouse into the popup to scroll.
   let pinned = false, hideT = null, swapT = null, activeEl = null, lastXY = [0, 0];
   function showPop(spot, el, xy){
-    if (playing && !chain) stopAll();                        // the cards are about to be replaced (a list/bookmark reading carries on)
+    if (playing && (!chain || chain.mode === 'pop')) stopAll();   // the cards are about to be replaced (a list/bookmark reading carries on)
     clearTimeout(hideT); clearTimeout(swapT);
     if (activeEl && activeEl !== el) activeEl.classList.remove('active');
     activeEl = el; el.classList.add('active');
@@ -1566,6 +1658,7 @@
     pop.querySelector('.x').onclick = e => { e.stopPropagation(); tour ? endTour() : hidePop(true); };
     pop.classList.toggle('pinned', pinned);
     pop.classList.add('open'); pop.scrollTop = 0;
+    if (offKeys.size) warm([...pop.querySelectorAll('.verse')].flatMap(c => { const [s2, n2] = c.dataset.k.split(':').map(Number); return [arUrl(s2, n2), enUrl(s2, n2)]; }));
     place(el, xy);
   }
   // Dock the popup on the half of the screen away from the pointer, so it never sits in the mouse's path.
@@ -1594,7 +1687,7 @@
     clearTimeout(swapT);
     if (pinned && !force) return;
     clearTimeout(hideT);
-    hideT = setTimeout(() => { if (playing && !pinned && !chain) stopAll(); if (!wPinned || pop.contains(wPinned)) hideWord(true); pop.classList.remove('open'); activeEl && activeEl.classList.remove('active'); activeEl = null; pinned = false; }, force ? 0 : 250);
+    hideT = setTimeout(() => { if (playing && ((!pinned && !chain) || (chain && chain.mode === 'pop'))) stopAll(); if (!wPinned || pop.contains(wPinned)) hideWord(true); pop.classList.remove('open'); activeEl && activeEl.classList.remove('active'); activeEl = null; pinned = false; }, force ? 0 : 250);
   }
   // Touch screens send fake mouse-hover events with every tap. Hover behaviour is for real mice only;
   // on a finger tap the panel's click handler opens (and pins) the popup instead.
@@ -1955,6 +2048,7 @@
     }
     return out;
   }
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
   // ---------- home: "The Journey" — all 114 surahs on one winding road ----------
   const SI = window.SURAH_INDEX || [];
   const JUZ = [[1,1],[2,142],[2,253],[3,93],[4,24],[4,148],[5,82],[6,111],[7,88],[8,41],[9,93],[11,6],[12,53],[15,1],[17,1],[18,75],[21,1],[23,1],[25,21],[27,56],[29,46],[33,31],[36,28],[39,32],[41,47],[46,1],[51,31],[58,1],[67,1],[78,1]];
@@ -1978,6 +2072,14 @@
   const greeting = () => { const h = new Date().getHours(); return h < 5 ? 'A peaceful night' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : h < 21 ? 'Good evening' : 'A peaceful night'; };
   const inApp = id => SURAHS.find(x => x.id === id);
   const FILTERS = [['all', 'All 114'], ['app', 'With posters'], ['started', 'In progress'], ['done', 'Studied'], ['bm', 'Bookmarked'], ['M', 'Makki'], ['D', 'Madani']];
+  // the offline button of a surah's panel
+  function offBtn(x){
+    if (!hasCaches) return '';
+    const o = offState(x), what = `Arabic${wantEnglish() ? ' + English' : ''}${hasTf(x.id) ? ' + tafsir' : ''}`;
+    if (saving === x.id) return `<button class="btn off" data-off="cancel">⏳ Saving… <span class="offp">0%</span> · Stop</button>`;
+    if (o.total && o.have === o.total) return `<button class="btn off done" data-off="remove" title="Remove the saved audio from this device">✓ Saved offline · Remove</button>`;
+    return `<button class="btn off" data-off="save" title="Download the ${what} audio to this device: plays instantly, also without a connection">⬇ Save for offline${o.have ? ` (${Math.round(o.have / o.total * 100)}% saved)` : ''} · ${what}</button>`;
+  }
   function stopHTML(r, i){
     const [id, name, ar, mean, vc, type] = r, x = inApp(id), s = x && surahStats(x), X = XS[i % XS.length];
     const full = s && s.d === s.n;
@@ -1985,7 +2087,7 @@
     return juz + `<div class="stop ${x ? '' : 'off'} ${X < 50 ? 'l' : 'r'}" style="--x:${X}" data-id="${id}">
       <button class="md ${full ? 'full' : ''}" style="--p:${s ? s.pct.toFixed(1) : 0}" aria-label="${esc(name)}, surah ${id}"><span class="star"></span><span class="num">${id}</span>${full ? '<span class="ok">✓</span>' : ''}</button>
       <button class="lab" aria-expanded="false">${x ? `<img loading="lazy" src="${thumb(x.P[0])}" alt="">` : ''}<span class="tx"><span class="nm"><b>${esc(name)}</b><span class="arn">${ar}</span></span>
-        <span class="mn">${esc(mean)}</span><span class="mt">${vc} verses · ${type === 'M' ? 'Makki' : 'Madani'}${x ? ` · ${s.n} poster${s.n > 1 ? 's' : ''}${s.d ? ` · ${s.d}/${s.n} studied` : ''}` : ' · poster coming'}${s && s.bm.length ? ` · ★ ${s.bm.length}` : ''}</span></span></button></div>`;
+        <span class="mn">${esc(mean)}</span><span class="mt">${vc} verses · ${type === 'M' ? 'Makki' : 'Madani'}${x ? ` · ${s.n} poster${s.n > 1 ? 's' : ''}${s.d ? ` · ${s.d}/${s.n} studied` : ''}` : ' · poster coming'}${s && s.bm.length ? ` · ★ ${s.bm.length}` : ''}${x && (o => o.total && o.have === o.total)(offState(x)) ? ' · ⬇ offline' : ''}</span></span></button></div>`;
   }
   function chamberHTML(id){
     const r = SI.find(q => q[0] === id), [, name, ar, mean, vc, type] = r, x = inApp(id);
@@ -1996,7 +2098,7 @@
     return `<div class="chamber" data-id="${id}">${head}
       <div class="cha"><a class="btn gold" href="#${x.hash(s.nx.id)}">${s.d ? 'Continue' : 'Start'} · poster ${s.nx.id} ›</a>
         <button class="btn" data-listen="play">▶ Listen · Arabic</button><button class="btn" data-listen="en">🔊 Listen · English</button>${hasTf(id) ? '<button class="btn" data-listen="tf">📖 Listen · Tafsir</button>' : ''}
-        <a class="btn" href="#${x.hash(x.P[0].id)}" data-tour>🧭 Guided tour</a></div>
+        <a class="btn" href="#${x.hash(x.P[0].id)}" data-tour>🧭 Guided tour</a>${offBtn(x)}</div>
       <div class="chs">${x.P.map(p => `<a class="pp ${isDone(x, p) ? 'done' : ''}" href="#${x.hash(p.id)}"><img loading="lazy" src="${thumb(p)}" alt=""><span class="pn">${p.id}</span><span class="pr">Verses ${p.range[0]}–${p.range[1]}</span><span class="pt">${esc(p.title)}</span></a>`).join('')}</div>
       <div class="chm"><div><b>★ Bookmarks · ${s.bm.length}</b>${s.bm.length ? s.bm.slice(0, 40).map(n => `<button class="vchipx" data-n="${n}">${id}:${n}</button>`).join('') : '<span class="none">None yet — tap the bookmark on any verse to keep it here.</span>'}</div>
         <div><b>✎ Vocabulary</b>${s.voc} word${s.voc === 1 ? '' : 's'}${s.voc ? '<button class="mini" data-vocab>Review ›</button>' : ''}</div>
@@ -2096,6 +2198,20 @@
       const vc = e.target.closest('.vchipx'); if (vc) return gotoVerse(x, +vc.dataset.n);
       const ls = e.target.closest('[data-listen]'); if (ls) { const first = Math.min(...Object.keys(x.V).map(Number)); return playVerse(id, first, { kind: ls.dataset.listen, mode: ls.dataset.listen === 'tf' ? 'tf' : 'seq' }); }
       if (e.target.closest('[data-tour]')) { tourNext = true; return; }
+      const ob = e.target.closest('[data-off]');
+      if (ob) {
+        const act = ob.dataset.off, redo = () => { const b2 = ch.querySelector('[data-off]'); if (b2) b2.outerHTML = offBtn(x);
+          const mt = stops.querySelector(`.stop[data-id="${id}"] .mt`), o = offState(x), full = o.total && o.have === o.total;
+          if (mt) { mt.textContent = mt.textContent.replace(' · ⬇ offline', '') + (full ? ' · ⬇ offline' : ''); } };
+        if (act === 'cancel') { saving = null; return; }
+        if (act === 'remove') { if (confirm(`Remove the saved audio of ${x.name} from this device?`)) removeOffline(x).then(redo); return; }
+        ob.outerHTML = `<button class="btn off" data-off="cancel">⏳ Saving… <span class="offp">0%</span> · Stop</button>`;
+        saveOffline(x, (d, t, by) => { const sp = ch.querySelector('.offp'); if (sp) sp.textContent = `${Math.round(d / t * 100)}% · ${mb(by)}`; })
+          .then(r => { redo(); const o = offState(x);
+            if (!r.cancelled && r.fails) alert(`${r.total - r.fails} of ${r.total} audio files were saved. ${r.fails} could not be downloaded${r.fails === r.total ? ' — the audio server may not allow saving from this page' : ''}. Tap “Save for offline” again to retry.`); })
+          .catch(err => { alert(err.message); redo(); });
+        return;
+      }
       if (e.target.closest('[data-vocab]')) { const s = surahStats(x); pendingDrawer = 'vocab'; const h = '#' + x.hash(s.nx.id); if (location.hash === h) route(); else location.hash = h; }
     });
     $('#jf').onclick = e => { const b = e.target.closest('button'); if (b) { st.hfilt = b.dataset.f; save(); apply(); } };
