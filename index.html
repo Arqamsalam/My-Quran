@@ -525,6 +525,7 @@
   #bigpic{overflow:auto;flex:1;display:none;padding:4px 0 28px}
   #drawer[data-tab="bigpic"] #bigpic{display:block} #drawer[data-tab="bigpic"] #list{display:none}
   .bphead{margin:12px 14px 4px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .bpvoice{flex-basis:100%;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--muted)} .bpvoice select{max-width:100%;font:inherit;font-size:12px;padding:4px 6px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--text)}
   .bphead b{display:block;font-size:15px} .bphead small{color:var(--muted);font-size:12px;line-height:1.4}
   .bptoc{display:flex;flex-wrap:wrap;gap:6px;margin:6px 14px 8px}
   .bptoc button{border:1px solid var(--line);background:none;color:var(--soft);border-radius:999px;padding:4px 10px;font-size:12px;cursor:pointer;font-family:inherit}
@@ -618,6 +619,9 @@
     <div class="seg" id="voiceMode"><button data-v="human" class="on">Human</button><button data-v="device">Device</button></div></div>
   <div class="sub" id="voiceSub">Ibrahim Walk's recorded reading of Saheeh International. If it can't load, the best voice on this device is used.</div>
   <div class="rowc" id="voiceRow"><span>Device voice</span><select id="optVoice" aria-label="Device voice"></select></div>
+  <div class="rowc"><span>Big Picture voice</span>
+    <div class="seg" id="bpVoiceMode"><button data-bpv="kokoro" class="on">Kokoro</button><button data-bpv="device">My device</button></div></div>
+  <div class="sub">Kokoro is the recorded voice (Heart). “My device” reads the Big Picture notes with the voice chosen in “Device voice” above — pick a male one there (♂ marks the likely ones).</div>
   <div class="rowc"><span>Reading speed</span><div class="seg speedSeg"><button data-s="1">1×</button><button data-s="1.25">1.25×</button><button data-s="1.5">1.5×</button></div></div>
   <div class="legend">
     <div><i style="background:var(--gold)"></i>Verse the panel cites or shows</div>
@@ -1102,9 +1106,11 @@
     });
     return true;
   }
+  const MALE = /\b(daniel|alex|arthur|oliver|aaron|ryan|guy|andrew|brian|christopher|eric|steffan|thomas|rishi|gordon|lee|evan|nathan|tom|mark|david|george|james|ravi|reed|liam|noah|mike|michael|adam|male)\b/i;
   function fillVoices(){
-    const sel = $('#optVoice'); if (!sel) return; const all = goodVoices(), cur = pickVoice();
-    sel.innerHTML = all.length ? all.map(vc => `<option value="${esc(vc.name)}"${cur && vc.name === cur.name ? ' selected' : ''}>${esc(vc.name.replace(/^Microsoft /, '').replace(/ - English.*| Online.*/i, m => /Natural/i.test(m) ? ' (natural)' : ''))} · ${vc.lang}</option>`).join('') : '<option>No English voice on this device</option>';
+    const all = goodVoices(), cur = pickVoice();
+    const html = all.length ? all.map(vc => `<option value="${esc(vc.name)}"${cur && vc.name === cur.name ? ' selected' : ''}>${MALE.test(vc.name) ? '♂ ' : ''}${esc(vc.name.replace(/^Microsoft /, '').replace(/ - English.*| Online.*/i, m => /Natural/i.test(m) ? ' (natural)' : ''))} · ${vc.lang}</option>`).join('') : '<option>No English voice on this device</option>';
+    document.querySelectorAll('#optVoice, .bpvsel').forEach(sel => { sel.innerHTML = html; });
   }
   if ('speechSynthesis' in window) { speechSynthesis.onvoiceschanged = fillVoices; fillVoices(); }
   function applyVoiceUI(){
@@ -1244,6 +1250,9 @@
   const bpFile = sid => !(BP[sid] && BP[sid].f) ? null : BP_IN_ART && window.BP_BLOB && window.BP_BLOB[sid] ? window.BP_BLOB[sid] : BP[sid].f;
   const bpAlt = url => { const m = String(url).match(/(?:^|\/)(bigpic\/\d+\.mp3)$/); return m && !String(url).startsWith(BP_HOST) && !/github\.io$/.test(location.hostname) ? BP_HOST + m[1] : null; };
   const bpSeg = (sid, i) => { const x = BP[sid], g = x && x.s[i]; return g && x.f && g[4] > g[3] ? { f: bpFile(sid), s: g[3], e: g[4] } : null; };
+  const bpDev = () => st.bpvoice === 'device';
+  const bpSub = sid => { const x = BP[sid], tot = x.f ? x.s.reduce((a, g) => a + Math.max(0, g[4] - g[3]), 0) : 0;
+    return `From your “Quran Surahs Big Picture” notes${x.f && !bpDev() ? ` · read by Kokoro (${esc(x.voice || '')}) · ${Math.round(tot / 60)} min` : x.f ? ' · read by your device’s voice' : ' · read by your device’s voice for now — the Kokoro recording is being made'}`; };
   const bpPara = p => p.startsWith('### ') ? `<h4 class="bpsub">${esc(p.slice(4))}</h4>` : p.startsWith('• ') ? `<p class="bpli">${esc(p.slice(2))}</p>` : `<p>${esc(p)}</p>`;
   const bpBtn = (sid, i, lbl = '▶ Listen') => `<button class="bpp" data-bp="${sid}:${i}" data-lbl="${lbl}" title="${bpSeg(sid, i) ? 'Kokoro recording' : 'Read by this device’s voice until the Kokoro recording is ready'}">${lbl}</button>`;
   const bpMin = (sid, i) => { const g = bpSeg(sid, i); return g ? Math.max(1, Math.round((g.e - g.s) / 60)) + ' min' : ''; };
@@ -1251,10 +1260,11 @@
     return `<div class="bps c-${c}" data-bpk="${sid}:${i}"><div class="bph"><h3>${esc(h)}</h3><small>${bpMin(sid, i)}</small>${bpBtn(sid, i)}</div><div class="bpt">${ps.map(bpPara).join('')}</div></div>`; };
   function bpHTML(sid){
     const x = BP[sid], tot = x.f ? x.s.reduce((a, g) => a + Math.max(0, g[4] - g[3]), 0) : 0;
-    return `<div class="bphead"><div><b>Big Picture · ${esc(nameOf(sid))}</b><small>From your “Quran Surahs Big Picture” notes${x.f ? ` · read by Kokoro (${esc(x.voice || '')}) · ${Math.round(tot / 60)} min` : ' · read by your device’s voice for now — the Kokoro recording is being made'}</small></div>${bpBtn(sid, 0, '▶ Listen to all')}</div>
+    return `<div class="bphead"><div><b>Big Picture · ${esc(nameOf(sid))}</b><small class="bpsmall">${bpSub(sid)}</small></div>${bpBtn(sid, 0, '▶ Listen to all')}
+      <div class="bpvoice"><span>Voice</span><span class="seg" data-bpvseg><button data-bpv="kokoro"${bpDev() ? '' : ' class="on"'}>Kokoro</button><button data-bpv="device"${bpDev() ? ' class="on"' : ''}>My device</button></span><select class="bpvsel" aria-label="Device voice" ${bpDev() ? '' : 'hidden'}></select></div></div>
       <div class="bptoc">${x.s.map((g, i) => `<button data-bpto="${sid}:${i}">${esc(g[1])}</button>`).join('')}</div>` + x.s.map((g, i) => bpCard(sid, i)).join('');
   }
-  function renderBp(){ const box = $('#bigpic'); if (!cur || !hasBp(S.id)) { box.innerHTML = ''; return; } box.innerHTML = bpHTML(S.id); bpSync(); }
+  function renderBp(){ const box = $('#bigpic'); if (!cur || !hasBp(S.id)) { box.innerHTML = ''; return; } box.innerHTML = bpHTML(S.id); fillVoices(); bpSync(); }
   // which section of the notes a summary panel of the poster stands for
   const BP_MAP = [[/essence|in one line/i, ['essence']], [/am[uū]d|central pillar|central axis/i, ['amud']], [/micro/i, ['micro', 'nazm']], [/macro/i, ['macro', 'nazm', 'place']],
     [/\bnazm\b/i, ['micro', 'nazm']], [/memory story|the story/i, ['story']], [/progression|flow|start to end|how the surah/i, ['prog']], [/\bhook\b/i, ['hook']],
@@ -1273,7 +1283,7 @@
     return (where === 'pop' ? pop.querySelector(sel) : where === 'home' ? document.querySelector('#home ' + sel) : $('#bigpic').querySelector(sel)) || null; }
   function playBp(sid, i, all, where, b){
     const sg = bpSeg(sid, i), card = bpCardFor(sid, i, where); b = b || (card && card.querySelector('.bpp'));
-    if (!sg) return bpSpeak(sid, i, all, where, card, b);
+    if (!sg || bpDev()) return bpSpeak(sid, i, all, where, card, b);
     stopAll(); nowK = null;
     const failMsg = () => { if (card) card.insertAdjacentHTML('beforeend', '<p class="vaudio">The Big Picture recording could not load here.</p>'); };
     const go = (u, onFail) => { playFile(card, b, 'bp', u, onFail, { f: u, s: sg.s, e: sg.e }); playing.bp = { sid, i, all, where }; bpMark(); bpMeta(); };
@@ -1323,6 +1333,16 @@
     npUpdate();
   }
   // one click handler for every place the notes appear: the tab, a poster's summary panel, the home page
+  function setBpVoice(v){
+    if (v === (bpDev() ? 'device' : 'kokoro')) return;
+    st.bpvoice = v; save(); if (playing && playing.bp) stopAll(); if ('speechSynthesis' in window) speechSynthesis.cancel();
+    document.querySelectorAll('[data-bpv]').forEach(x => x.classList.toggle('on', x.dataset.bpv === v));
+    document.querySelectorAll('.bpvsel').forEach(x => { x.hidden = v !== 'device'; });
+    document.querySelectorAll('.bpsmall').forEach(x => { if (hasBp(S.id)) x.innerHTML = bpSub(S.id); });
+    document.querySelectorAll('.bpp').forEach(x => { x.title = v === 'device' ? 'Read by this device’s voice' : ''; });
+  }
+  document.addEventListener('click', e => { const b = e.target.closest('[data-bpv]'); if (b) { e.stopPropagation(); setBpVoice(b.dataset.bpv); } }, true);
+  document.addEventListener('change', e => { if (e.target.classList && e.target.classList.contains('bpvsel')) { st.vname = e.target.value; save(); fillVoices(); } });
   function bpClick(e, where){
     const t = e.target.closest('[data-bpto]');
     if (t) { e.stopPropagation(); const [sid, i] = t.dataset.bpto.split(':').map(Number), c = bpCardFor(sid, i, where); c && c.scrollIntoView({ block: 'start', behavior: 'smooth' }); return true; }
@@ -1336,6 +1356,7 @@
       $('#drawer').classList.remove('open'); openDrawer('bigpic'); setTimeout(() => { const c = bpCardFor(sid, i, 'tab'); c && c.scrollIntoView({ block: 'start' }); }, 60); return true; }
     return false;
   }
+  document.querySelectorAll('[data-bpv]').forEach(x => x.classList.toggle('on', x.dataset.bpv === (bpDev() ? 'device' : 'kokoro')));
   $('#bigpic').addEventListener('click', e => bpClick(e, 'tab'));
   pop.addEventListener('click', e => bpClick(e, 'pop'), true);
   // ---------- bookmarks ----------
