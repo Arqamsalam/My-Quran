@@ -1237,7 +1237,7 @@
   const BP = window.BIGPIC || {};
   const hasBp = sid => !!(BP[sid] && BP[sid].s && BP[sid].s.length);
   // a recording is looked for next to the page first, then on the GitHub Pages copy of this site
-  const BP_HOST = 'https://arqamsalam.github.io/my-quran/';
+  const BP_HOST = 'https://arqamsalam.github.io/My-Quran/';
   const bpFile = sid => BP[sid] && BP[sid].f ? BP[sid].f : null;
   const bpAlt = url => { const m = String(url).match(/(?:^|\/)(bigpic\/\d+\.mp3)$/); return m && !String(url).startsWith(BP_HOST) && !/github\.io$/.test(location.hostname) ? BP_HOST + m[1] : null; };
   const bpSeg = (sid, i) => { const x = BP[sid], g = x && x.s[i]; return g && x.f && g[4] > g[3] ? { f: bpFile(sid), s: g[3], e: g[4] } : null; };
