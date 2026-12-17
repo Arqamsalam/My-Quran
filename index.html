@@ -662,6 +662,7 @@
 <script src="clearquran.js"></script>
 <script src="tafsir9.js"></script>
 <script src="bigpic.js"></script>
+<script src="bigpic-blobs.js"></script>
 <script src="roots_core.js"></script>
 <script src="why.js"></script>
 <script src="words.js"></script>
@@ -1238,7 +1239,9 @@
   const hasBp = sid => !!(BP[sid] && BP[sid].s && BP[sid].s.length);
   // a recording is looked for next to the page first, then on the GitHub Pages copy of this site
   const BP_HOST = 'https://arqamsalam.github.io/My-Quran/';
-  const bpFile = sid => BP[sid] && BP[sid].f ? BP[sid].f : null;
+  // inside the claude.ai Artifact the viewer plays audio only from the Artifact's own store (window.BP_BLOB, from bigpic-blobs.js)
+  const BP_IN_ART = !/github\.io$|^localhost$|^127\./.test(location.hostname);
+  const bpFile = sid => !(BP[sid] && BP[sid].f) ? null : BP_IN_ART && window.BP_BLOB && window.BP_BLOB[sid] ? window.BP_BLOB[sid] : BP[sid].f;
   const bpAlt = url => { const m = String(url).match(/(?:^|\/)(bigpic\/\d+\.mp3)$/); return m && !String(url).startsWith(BP_HOST) && !/github\.io$/.test(location.hostname) ? BP_HOST + m[1] : null; };
   const bpSeg = (sid, i) => { const x = BP[sid], g = x && x.s[i]; return g && x.f && g[4] > g[3] ? { f: bpFile(sid), s: g[3], e: g[4] } : null; };
   const bpPara = p => p.startsWith('### ') ? `<h4 class="bpsub">${esc(p.slice(4))}</h4>` : p.startsWith('• ') ? `<p class="bpli">${esc(p.slice(2))}</p>` : `<p>${esc(p)}</p>`;

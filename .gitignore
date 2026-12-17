@@ -5,3 +5,4 @@ tafsir/
 # Big Picture build stamps
 bigpic/*.src
 __pycache__/
+bpmp4/
