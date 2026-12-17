@@ -1014,7 +1014,7 @@
     npUpdate();
   }
   function skipVerse(d){
-    if (playing && playing.bp) { const { sid, i, where } = playing.bp; if (bpSeg(sid, i + d)) playBp(sid, i + d, true, where); return; }
+    if (playing && playing.bp) { const { sid, i, where } = playing.bp; if (BP[sid].s[i + d]) playBp(sid, i + d, true, where); return; }
     if (!playing || !playing.k) return;
     const ch = chain || { kind: playing.kind, mode: 'seq' }, [sid, n] = playing.k.split(':').map(Number), t = nextFor(ch, sid, n, d);
     if (t) playVerse(t[0], t[1], ch);
@@ -1242,13 +1242,13 @@
   const bpAlt = url => { const m = String(url).match(/(?:^|\/)(bigpic\/\d+\.mp3)$/); return m && !String(url).startsWith(BP_HOST) && !/github\.io$/.test(location.hostname) ? BP_HOST + m[1] : null; };
   const bpSeg = (sid, i) => { const x = BP[sid], g = x && x.s[i]; return g && x.f && g[4] > g[3] ? { f: bpFile(sid), s: g[3], e: g[4] } : null; };
   const bpPara = p => p.startsWith('### ') ? `<h4 class="bpsub">${esc(p.slice(4))}</h4>` : p.startsWith('• ') ? `<p class="bpli">${esc(p.slice(2))}</p>` : `<p>${esc(p)}</p>`;
-  const bpBtn = (sid, i, lbl = '▶ Listen') => bpSeg(sid, i) ? `<button class="bpp" data-bp="${sid}:${i}" data-lbl="${lbl}">${lbl}</button>` : '';
+  const bpBtn = (sid, i, lbl = '▶ Listen') => `<button class="bpp" data-bp="${sid}:${i}" data-lbl="${lbl}" title="${bpSeg(sid, i) ? 'Kokoro recording' : 'Read by this device’s voice until the Kokoro recording is ready'}">${lbl}</button>`;
   const bpMin = (sid, i) => { const g = bpSeg(sid, i); return g ? Math.max(1, Math.round((g.e - g.s) / 60)) + ' min' : ''; };
   const bpCard = (sid, i) => { const [c, h, ps] = BP[sid].s[i];
     return `<div class="bps c-${c}" data-bpk="${sid}:${i}"><div class="bph"><h3>${esc(h)}</h3><small>${bpMin(sid, i)}</small>${bpBtn(sid, i)}</div><div class="bpt">${ps.map(bpPara).join('')}</div></div>`; };
   function bpHTML(sid){
     const x = BP[sid], tot = x.f ? x.s.reduce((a, g) => a + Math.max(0, g[4] - g[3]), 0) : 0;
-    return `<div class="bphead"><div><b>Big Picture · ${esc(nameOf(sid))}</b><small>From your “Quran Surahs Big Picture” notes${x.f ? ` · read by Kokoro (${esc(x.voice || '')}) · ${Math.round(tot / 60)} min` : ' · the recording is being made'}</small></div>${bpBtn(sid, 0, '▶ Listen to all')}</div>
+    return `<div class="bphead"><div><b>Big Picture · ${esc(nameOf(sid))}</b><small>From your “Quran Surahs Big Picture” notes${x.f ? ` · read by Kokoro (${esc(x.voice || '')}) · ${Math.round(tot / 60)} min` : ' · read by your device’s voice for now — the Kokoro recording is being made'}</small></div>${bpBtn(sid, 0, '▶ Listen to all')}</div>
       <div class="bptoc">${x.s.map((g, i) => `<button data-bpto="${sid}:${i}">${esc(g[1])}</button>`).join('')}</div>` + x.s.map((g, i) => bpCard(sid, i)).join('');
   }
   function renderBp(){ const box = $('#bigpic'); if (!cur || !hasBp(S.id)) { box.innerHTML = ''; return; } box.innerHTML = bpHTML(S.id); bpSync(); }
@@ -1269,18 +1269,31 @@
   function bpCardFor(sid, i, where){ const sel = `[data-bpk="${sid}:${i}"]`;
     return (where === 'pop' ? pop.querySelector(sel) : where === 'home' ? document.querySelector('#home ' + sel) : $('#bigpic').querySelector(sel)) || null; }
   function playBp(sid, i, all, where, b){
-    const sg = bpSeg(sid, i); if (!sg) return;
-    const card = bpCardFor(sid, i, where); b = b || (card && card.querySelector('.bpp'));
+    const sg = bpSeg(sid, i), card = bpCardFor(sid, i, where); b = b || (card && card.querySelector('.bpp'));
+    if (!sg) return bpSpeak(sid, i, all, where, card, b);
     stopAll(); nowK = null;
     const failMsg = () => { if (card) card.insertAdjacentHTML('beforeend', '<p class="vaudio">The Big Picture recording could not load here.</p>'); };
     const go = (u, onFail) => { playFile(card, b, 'bp', u, onFail, { f: u, s: sg.s, e: sg.e }); playing.bp = { sid, i, all, where }; bpMark(); bpMeta(); };
     const alt = bpAlt(sg.f);
     go(BP[sid].alt && alt ? alt : sg.f, alt && !BP[sid].alt ? () => { BP[sid].alt = true; go(alt, failMsg); } : failMsg);
   }
+  // no Kokoro recording yet: the device's own voice reads the section
+  function bpSpeak(sid, i, all, where, card, b){
+    stopAll(); nowK = null;
+    if (!('speechSynthesis' in window)) { if (card) card.insertAdjacentHTML('beforeend', '<p class="vaudio">This browser has no built-in voice; the Kokoro recording will play here once it is ready.</p>'); return; }
+    const [, h, ps] = BP[sid].s[i], text = [h + '.'].concat(ps.map(q => q.replace(/^### |^• /, ''))).join(' \n');
+    const parts = text.match(/[^.!?;:\n]+[.!?;:\n]*["”’']?\s*/g) || [text], chunks = [];
+    parts.forEach(pt => { while (pt.length > 220) { let k = pt.lastIndexOf(', ', 220); if (k < 60) k = pt.lastIndexOf(' ', 220); chunks.push(pt.slice(0, k + 1)); pt = pt.slice(k + 1); } if (pt.trim()) chunks.push(pt); });
+    const me = { card, b, kind: 'bp', k: null, bp: { sid, i, all, where, tts: true } }; playing = me; setBtn(b, true, 'bp'); bpMark(); bpMeta();
+    const vc = pickVoice(); let done = 0;
+    chunks.forEach(c => { const u = new SpeechSynthesisUtterance(c.replace(/[\u0600-\u06FF]+/g, '')); if (vc) { u.voice = vc; u.lang = vc.lang; } else u.lang = 'en-GB';
+      u.rate = 0.95 * speed(); u.onend = u.onerror = () => { if (++done === chunks.length && playing === me) finishClip(); }; speechSynthesis.speak(u); });
+  }
   function bpNext(p){
-    const { sid, i, all, where } = p.bp, nx = all && bpSeg(sid, i + 1);
-    if (!nx) return stopAll();
-    if (audio && !audio.paused && (audio.__file === nx.f || audio.__file === bpAlt(nx.f)) && Math.abs(audio.currentTime - nx.s) < 1.5) {      // the next section follows straight on in the same file
+    const { sid, i, all, where } = p.bp;
+    if (!all || i + 1 >= BP[sid].s.length) return stopAll();
+    const nx = bpSeg(sid, i + 1);
+    if (nx && audio && !audio.paused && (audio.__file === nx.f || audio.__file === bpAlt(nx.f)) && Math.abs(audio.currentTime - nx.s) < 1.5) {      // the next section follows straight on in the same file
       setBtn(p.b, false, 'bp'); const card = bpCardFor(sid, i + 1, where), b = card && card.querySelector('.bpp');
       playing = { card, b, kind: 'bp', k: null, bp: { sid, i: i + 1, all, where } }; audio.__end = nx.e; setBtn(b, true, 'bp'); bpMark(); bpMeta(); return;
     }
@@ -2218,7 +2231,7 @@
     const head = `<div class="chh"><div><span class="arn">${ar}</span><h3>${id}. ${esc(name)}</h3><p>${esc(mean)} · ${vc} verses · ${type === 'M' ? 'revealed in Makkah' : 'revealed in Madinah'}${juz ? ' · ' + juz + ' begins here' : ''}</p></div><button class="chx" aria-label="Close" title="Close">✕</button></div>`;
     const ess = hasBp(id) ? BP[id].s.find(g => g[0] === 'essence') : null;
     const bpBox = hasBp(id) ? `<div class="chbp">${ess ? `<span class="k">One-line essence</span><p>${esc(ess[2].filter(q => !q.startsWith('### ')).join(' '))}</p>` : ''}</div>` : '';
-    const bpBtns = hasBp(id) ? `<button class="btn" data-bpread>📘 Big Picture notes</button>${bpSeg(id, 0) ? `<button class="btn bpp" data-bp="${id}:0" data-lbl="🎧 Listen · Big Picture">🎧 Listen · Big Picture</button>` : ''}` : '';
+    const bpBtns = hasBp(id) ? `<button class="btn" data-bpread>📘 Big Picture notes</button><button class="btn bpp" data-bp="${id}:0" data-lbl="🎧 Listen · Big Picture">🎧 Listen · Big Picture</button>` : '';
     if (!x) return `<div class="chamber" data-id="${id}">${head}${bpBox}<p class="soon">The memory-story posters for ${esc(name)} haven't been added yet. When they are, this surah lights up on the road with its posters, audio and your bookmarks.</p>${bpBtns ? `<div class="cha">${bpBtns}</div><div class="chread" hidden></div>` : ''}</div>`;
     const s = surahStats(x);
     return `<div class="chamber" data-id="${id}">${head}
