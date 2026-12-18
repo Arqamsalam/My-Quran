@@ -1,0 +1,64 @@
+{
+ "_why": "Surah 29 is read by an uploaded narration (bigpic/29.mp3), not Kokoro: times are where each section sits in that file. The Memory toolkit part of the narration was cut out.",
+ "narr": "the uploaded narration",
+ "file": "bigpic/29.mp3",
+ "order": [
+  "hook",
+  "essence",
+  "story",
+  "prog",
+  "micro",
+  "macro",
+  "amud",
+  "place",
+  "close"
+ ],
+ "times": {
+  "hook": [
+   0.0,
+   56.89
+  ],
+  "essence": [
+   56.89,
+   77.288
+  ],
+  "story": [
+   77.288,
+   568.496
+  ],
+  "prog": [
+   568.496,
+   696.994
+  ],
+  "micro": [
+   696.994,
+   891.406
+  ],
+  "macro": [
+   891.406,
+   1071.45
+  ],
+  "amud": [
+   1071.45,
+   1131.67
+  ],
+  "place": [
+   1131.67,
+   1153.935
+  ],
+  "close": [
+   1153.935,
+   1178.549
+  ]
+ },
+ "total": 1178.549,
+ "extra": [
+  {
+   "c": "close",
+   "h": "To carry with you",
+   "p": [
+    "One closing thought to carry out of the hall. The surah that promises the hardest thing in religion, that your faith will be squeezed, ends with the gentlest guarantee in the Quran: those who strive in Us, We will surely guide them to Our ways. The exam is real, but so is the Examiner's bias, and it is entirely in your favor: Allah is with the doers of good."
+   ]
+  }
+ ]
+}

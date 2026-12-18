@@ -1252,7 +1252,7 @@
   const bpSeg = (sid, i) => { const x = BP[sid], g = x && x.s[i]; return g && x.f && g[4] > g[3] ? { f: bpFile(sid), s: g[3], e: g[4] } : null; };
   const bpDev = () => st.bpvoice === 'device';
   const bpSub = sid => { const x = BP[sid], tot = x.f ? x.s.reduce((a, g) => a + Math.max(0, g[4] - g[3]), 0) : 0;
-    return `From your “Quran Surahs Big Picture” notes${x.f && !bpDev() ? ` · read by Kokoro (${esc(x.voice || '')}) · ${Math.round(tot / 60)} min` : x.f ? ' · read by your device’s voice' : ' · read by your device’s voice for now — the Kokoro recording is being made'}`; };
+    return `From your “Quran Surahs Big Picture” notes${x.f && !bpDev() ? ` · read by ${x.narr ? esc(x.narr) : `Kokoro (${esc(x.voice || '')})`} · ${Math.round(tot / 60)} min` : x.f ? ' · read by your device’s voice' : ' · read by your device’s voice for now — the Kokoro recording is being made'}`; };
   const bpPara = p => p.startsWith('### ') ? `<h4 class="bpsub">${esc(p.slice(4))}</h4>` : p.startsWith('• ') ? `<p class="bpli">${esc(p.slice(2))}</p>` : `<p>${esc(p)}</p>`;
   const bpBtn = (sid, i, lbl = '▶ Listen') => `<button class="bpp" data-bp="${sid}:${i}" data-lbl="${lbl}" title="${bpSeg(sid, i) ? 'Kokoro recording' : 'Read by this device’s voice until the Kokoro recording is ready'}">${lbl}</button>`;
   const bpMin = (sid, i) => { const g = bpSeg(sid, i); return g ? Math.max(1, Math.round((g.e - g.s) / 60)) + ' min' : ''; };

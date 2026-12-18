@@ -5,7 +5,7 @@ usage: build_bigpic.py bp.json WAV_DIR VOICE [OUT_DIR=.]
 A surah gets a recording only when every one of its sections has been read (tools/bigpic_tts.py);
 the others keep their text, without play buttons, until the next build.
 """
-import json, os, subprocess, sys
+import glob, json, os, subprocess, sys
 import numpy as np, soundfile as sf
 sys.path.insert(0, os.path.dirname(__file__))
 from bigpic_tts import key
@@ -16,8 +16,15 @@ bp = json.load(open(P))
 os.makedirs(f'{OUT}/bigpic', exist_ok=True)
 SR = 24000
 res, voiced, minutes = {}, 0, 0.0
+# surahs read by a recording that is not Kokoro (tools/bigpic_custom/<sid>.json): times are fixed, the file is kept as it is
+CUSTOM = {os.path.basename(f)[:-5]: json.load(open(f)) for f in glob.glob(os.path.join(os.path.dirname(__file__), 'bigpic_custom', '*.json'))}
 for sid in sorted(bp, key=int):
     secs = bp[sid]
+    if sid in CUSTOM:
+        cu = CUSTOM[sid]; have = {x['c']: x for x in secs}; have.update({x['c']: x for x in cu.get('extra', [])})
+        ents = [[c, have[c]['h'], have[c]['p'], *cu['times'][c]] for c in cu['order']]
+        res[sid] = {'s': ents, 'f': cu['file'], 'voice': 'narration', 'narr': cu['narr']}
+        voiced += 1; minutes += cu['total'] / 60; continue
     wavs = [f"{W}/{sid}/{x['c']}-{key(x)}.wav" for x in secs]
     entry = {'s': [[x['c'], x['h'], x['p'], 0, 0] for x in secs]}
     if all(os.path.exists(f) for f in wavs):
