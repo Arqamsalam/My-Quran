@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0f0c09">
 <title>Qur'an Memory Stories</title>
+<meta name="claude:search" content="An illustrated Qur'an study site. Posters retell each surah as memory scenes; tap a panel to read and hear its verses with Arabic, English, Urdu and transliteration. Also has word meanings, bookmarks, tafsir, and Big Picture notes per surah read aloud section by section.">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
@@ -620,8 +621,8 @@
   <div class="sub" id="voiceSub">Ibrahim Walk's recorded reading of Saheeh International. If it can't load, the best voice on this device is used.</div>
   <div class="rowc" id="voiceRow"><span>Device voice</span><select id="optVoice" aria-label="Device voice"></select></div>
   <div class="rowc"><span>Big Picture voice</span>
-    <div class="seg" id="bpVoiceMode"><button data-bpv="kokoro" class="on">Kokoro</button><button data-bpv="device">My device</button></div></div>
-  <div class="sub">Kokoro is the recorded voice (Heart). “My device” reads the Big Picture notes with the voice chosen in “Device voice” above — pick a male one there (♂ marks the likely ones).</div>
+    <div class="seg" id="bpVoiceMode"><button data-bpv="kokoro" class="on">Recording</button><button data-bpv="device">My device</button></div></div>
+  <div class="sub">“Recording” plays your own narration where there is one, and the Kokoro voice (Heart) for the other surahs. “My device” reads the Big Picture notes with the voice chosen in “Device voice” above — pick a male one there (♂ marks the likely ones).</div>
   <div class="rowc"><span>Reading speed</span><div class="seg speedSeg"><button data-s="1">1×</button><button data-s="1.25">1.25×</button><button data-s="1.5">1.5×</button></div></div>
   <div class="legend">
     <div><i style="background:var(--gold)"></i>Verse the panel cites or shows</div>
@@ -1248,20 +1249,20 @@
   // inside the claude.ai Artifact the viewer plays audio only from the Artifact's own store (window.BP_BLOB, from bigpic-blobs.js)
   const BP_IN_ART = !/github\.io$|^localhost$|^127\./.test(location.hostname);
   const bpFile = sid => !(BP[sid] && BP[sid].f) ? null : BP_IN_ART && window.BP_BLOB && window.BP_BLOB[sid] ? window.BP_BLOB[sid] : BP[sid].f;
-  const bpAlt = url => { const m = String(url).match(/(?:^|\/)(bigpic\/\d+\.mp3)$/); return m && !String(url).startsWith(BP_HOST) && !/github\.io$/.test(location.hostname) ? BP_HOST + m[1] : null; };
+  const bpAlt = url => { const m = String(url).match(/(?:^|\/)(bigpic\/\d+(?:-own)?\.mp3)$/); return m && !String(url).startsWith(BP_HOST) && !/github\.io$/.test(location.hostname) ? BP_HOST + m[1] : null; };
   const bpSeg = (sid, i) => { const x = BP[sid], g = x && x.s[i]; return g && x.f && g[4] > g[3] ? { f: bpFile(sid), s: g[3], e: g[4] } : null; };
   const bpDev = () => st.bpvoice === 'device';
   const bpSub = sid => { const x = BP[sid], tot = x.f ? x.s.reduce((a, g) => a + Math.max(0, g[4] - g[3]), 0) : 0;
     return `From your “Quran Surahs Big Picture” notes${x.f && !bpDev() ? ` · read by ${x.narr ? esc(x.narr) : `Kokoro (${esc(x.voice || '')})`} · ${Math.round(tot / 60)} min` : x.f ? ' · read by your device’s voice' : ' · read by your device’s voice for now — the Kokoro recording is being made'}`; };
   const bpPara = p => p.startsWith('### ') ? `<h4 class="bpsub">${esc(p.slice(4))}</h4>` : p.startsWith('• ') ? `<p class="bpli">${esc(p.slice(2))}</p>` : `<p>${esc(p)}</p>`;
-  const bpBtn = (sid, i, lbl = '▶ Listen') => `<button class="bpp" data-bp="${sid}:${i}" data-lbl="${lbl}" title="${bpSeg(sid, i) ? 'Kokoro recording' : 'Read by this device’s voice until the Kokoro recording is ready'}">${lbl}</button>`;
+  const bpBtn = (sid, i, lbl = '▶ Listen') => `<button class="bpp" data-bp="${sid}:${i}" data-lbl="${lbl}" title="${bpSeg(sid, i) ? (BP[sid].narr ? 'Your recording' : 'Kokoro recording') : 'Read by this device’s voice until the Kokoro recording is ready'}">${lbl}</button>`;
   const bpMin = (sid, i) => { const g = bpSeg(sid, i); return g ? Math.max(1, Math.round((g.e - g.s) / 60)) + ' min' : ''; };
   const bpCard = (sid, i) => { const [c, h, ps] = BP[sid].s[i];
     return `<div class="bps c-${c}" data-bpk="${sid}:${i}"><div class="bph"><h3>${esc(h)}</h3><small>${bpMin(sid, i)}</small>${bpBtn(sid, i)}</div><div class="bpt">${ps.map(bpPara).join('')}</div></div>`; };
   function bpHTML(sid){
     const x = BP[sid], tot = x.f ? x.s.reduce((a, g) => a + Math.max(0, g[4] - g[3]), 0) : 0;
     return `<div class="bphead"><div><b>Big Picture · ${esc(nameOf(sid))}</b><small class="bpsmall">${bpSub(sid)}</small></div>${bpBtn(sid, 0, '▶ Listen to all')}
-      <div class="bpvoice"><span>Voice</span><span class="seg" data-bpvseg><button data-bpv="kokoro"${bpDev() ? '' : ' class="on"'}>Kokoro</button><button data-bpv="device"${bpDev() ? ' class="on"' : ''}>My device</button></span><select class="bpvsel" aria-label="Device voice" ${bpDev() ? '' : 'hidden'}></select></div></div>
+      <div class="bpvoice"><span>Voice</span><span class="seg" data-bpvseg><button data-bpv="kokoro"${bpDev() ? '' : ' class="on"'}>Recording</button><button data-bpv="device"${bpDev() ? ' class="on"' : ''}>My device</button></span><select class="bpvsel" aria-label="Device voice" ${bpDev() ? '' : 'hidden'}></select></div></div>
       <div class="bptoc">${x.s.map((g, i) => `<button data-bpto="${sid}:${i}">${esc(g[1])}</button>`).join('')}</div>` + x.s.map((g, i) => bpCard(sid, i)).join('');
   }
   function renderBp(){ const box = $('#bigpic'); if (!cur || !hasBp(S.id)) { box.innerHTML = ''; return; } box.innerHTML = bpHTML(S.id); fillVoices(); bpSync(); }
@@ -1326,7 +1327,7 @@
   function bpMeta(){
     const p = playing; if (!p || !p.bp) return;
     if ('mediaSession' in navigator) try {
-      navigator.mediaSession.metadata = new MediaMetadata({ title: `${nameOf(p.bp.sid)} · ${BP[p.bp.sid].s[p.bp.i][1]}`, artist: 'Big Picture notes · Kokoro', album: "Qur'an Memory Stories",
+      navigator.mediaSession.metadata = new MediaMetadata({ title: `${nameOf(p.bp.sid)} · ${BP[p.bp.sid].s[p.bp.i][1]}`, artist: 'Big Picture notes' + (BP[p.bp.sid].narr ? '' : ' · Kokoro'), album: "Qur'an Memory Stories",
         artwork: [{ src: new URL('icons/icon-512.png', location.href).href, sizes: '512x512', type: 'image/png' }] });
       navigator.mediaSession.playbackState = 'playing';
     } catch (_) {}

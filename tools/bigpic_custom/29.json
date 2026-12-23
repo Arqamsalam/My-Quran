@@ -1,7 +1,7 @@
 {
  "_why": "Surah 29 is read by an uploaded narration (bigpic/29.mp3), not Kokoro: times are where each section sits in that file. The title line at the start was cut; the Memory toolkit is included (asked for by the user for this surah only).",
- "narr": "the uploaded narration",
- "file": "bigpic/29.mp3",
+ "narr": "your own recording",
+ "file": "bigpic/29-own.mp3",
  "order": [
   "hook",
   "essence",
