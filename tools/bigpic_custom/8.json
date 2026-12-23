@@ -1,0 +1,50 @@
+{
+ "_why": "Read by the user's own recording, not Kokoro: times are where each section sits in the file, in the order it is read.",
+ "narr": "your own recording",
+ "file": "bigpic/8-own.mp3",
+ "order": [
+  "hook",
+  "essence",
+  "story",
+  "prog",
+  "micro",
+  "macro",
+  "amud",
+  "place"
+ ],
+ "times": {
+  "hook": [
+   0,
+   44.9
+  ],
+  "essence": [
+   44.9,
+   61.7
+  ],
+  "story": [
+   61.7,
+   488.9
+  ],
+  "prog": [
+   488.9,
+   664.4
+  ],
+  "micro": [
+   664.4,
+   796.3
+  ],
+  "macro": [
+   796.3,
+   891.9
+  ],
+  "amud": [
+   891.9,
+   955.6
+  ],
+  "place": [
+   955.6,
+   993.8
+  ]
+ },
+ "total": 993.8
+}
