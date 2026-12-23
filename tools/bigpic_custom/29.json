@@ -1,5 +1,5 @@
 {
- "_why": "Surah 29 is read by an uploaded narration (bigpic/29.mp3), not Kokoro: times are where each section sits in that file. The Memory toolkit part of the narration was cut out.",
+ "_why": "Surah 29 is read by an uploaded narration (bigpic/29.mp3), not Kokoro: times are where each section sits in that file. The title line at the start was cut; the Memory toolkit is included (asked for by the user for this surah only).",
  "narr": "the uploaded narration",
  "file": "bigpic/29.mp3",
  "order": [
@@ -11,6 +11,7 @@
   "macro",
   "amud",
   "place",
+  "toolkit",
   "close"
  ],
  "times": {
@@ -44,15 +45,33 @@
   ],
   "place": [
    1131.67,
-   1153.935
+   1154.04
+  ],
+  "toolkit": [
+   1154.04,
+   1391.01
   ],
   "close": [
-   1153.935,
-   1178.549
+   1391.01,
+   1415.624
   ]
  },
- "total": 1178.549,
+ "total": 1415.624,
  "extra": [
+  {
+   "c": "toolkit",
+   "h": "Memory toolkit",
+   "p": [
+    "The master key is the acronym you already met, because the surah's own name is its outline: S for Say-so tested, verses 1 to 13; P for Prophets under fire, 14 to 40; I for Insight of the web, 41 to 43; D for Dhikr, Dialogue, Document, 44 to 55; E for Earth is wide, Emigrate, 56 to 63; R for Real Life, 64 to 69. Say SPIDER, and you have recited the surah's skeleton.",
+    "The number stamps: 29 is the surah, and its spine is 2, 41, 45, 56, 57, 64, 69, which you can chant as exam, web, rope, road, grave, Life, guide: 29:2 the exam announced, 29:41 the web condemned, 29:45 the rope of salah, 29:56 the wide road of hijrah, 29:57 every soul tastes death, 29:64 the Hereafter is the very Life, 29:69 strive and be guided.",
+    "The eight-legs stamp: a spider has eight legs, and the museum indicts exactly eight parties, Noah's folk, Abraham's folk, Lot's folk, Midian, Aad, Thamud, Qarun, and Pharaoh with Haman; and the four seizures of verse 40, stone-storm, Blast, swallowing earth, drowning sea, give you the four elements, two legs per element if you like your mnemonics playful.",
+    "The gesture chain, six moves for six letters: touch your lips then clench your fist around your forearm, words under pressure, S; fan out eight fingers and sweep them across the horizon, eight fallen nations, P; interlace all ten fingers into a web before your face, then blow, and let your hands fall apart, I; raise both hands as in prayer, then grip an invisible rope from the sky, D; take one wide sidestep with your arm flung toward the horizon, then flutter one hand upward like a bird with no baggage, E; point down and shake your head at the toy called dunya, point up at the Life, then walk two fingers forward along your other palm and close them in a circle, strive, be guided, ring complete, R.",
+    "A chant to seal it, said with a beat: Saying is the ticket, the fire is the test; eight legs of history, one silken nest; rain came down and the webs all tore; the rope is the prayer and the Book is the door; the earth is wide and the bird is fed; the grave finds all, so walk ahead; the next Life is the Living one, whole; strive in Him and He guides your soul.",
+    "Freeze-frame anchors, five snapshots: the door engraved SAID IS NOT SAVED; parents holding out a silk strand; the diamond-dew web torn by one raindrop; the rope of light dropping from a dawn sky; the open wall onto the endless plain with one unburdened bird overhead.",
+    "And the one-liners for the rest of your life: every idol is a web at a different zoom level; the web is geometry without shelter, religion of appearances; salah is the rope, the web is the trap; when the wall is God's earth, the believer walks and the spider stays; dunya is silk, akhirah is stone; and the same silk that fails as your refuge became a shield at the cave door when its Owner commanded it.",
+    "And a final honest footnote for your toolkit: the resonance between al-Ankabut and our World Wide Web is a memory anchor, not a tafsir claim, but it works: fourteen centuries before anyone lived inside a Web, the Quran had already graded it as a house."
+   ]
+  },
   {
    "c": "close",
    "h": "To carry with you",
