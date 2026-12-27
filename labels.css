@@ -1,0 +1,55 @@
+/* My own text on the posters (labels.js) */
+#lbl{position:absolute;inset:0;z-index:3;pointer-events:none;line-height:1.3}
+.stage.nolabels #lbl{display:none}
+.lb{position:absolute;width:max-content;max-width:70%;transform:translate(-50%,-50%) rotate(var(--r,0deg));font-size:calc(var(--u,8px) * var(--s,3))}
+.lbt{white-space:pre-wrap;overflow-wrap:anywhere;padding:.18em .42em;border-radius:.28em;outline:none;min-width:1.2em;min-height:1.3em;unicode-bidi:plaintext}
+.lbh{display:none}
+body.lbledit .stage .spot{pointer-events:none}
+body.lbledit main{bottom:var(--tb,0px)}
+body.lbledit #np{bottom:calc(var(--tb,0px) + 10px)}
+body.lbledit #hint{display:none}
+body.lbledit #zText{background:var(--gold);color:#1b140a}
+body.lbledit .lb{pointer-events:auto;cursor:move;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+body.lbledit .lb:hover{outline:1.5px dashed #2f7fd6;outline-offset:3px}
+body.lbledit .lb.sel{outline:2px solid #2f7fd6;outline-offset:3px;z-index:2}
+.lb.typing,.lb.typing .lbt{cursor:text!important;user-select:text!important;-webkit-user-select:text!important;touch-action:auto!important}
+.lb.typing.mt .lbt::before{content:'Type or paste…';opacity:.5;pointer-events:none;float:left;height:0;white-space:nowrap}
+.lb.typing.mt{min-width:7.2em}
+body.lbledit .lb.sel .lbh{display:block;position:absolute;width:30px;height:30px;touch-action:none;font:600 13px/20px Inter,system-ui,sans-serif;text-align:center;color:#fff}
+.lbh::before{content:attr(data-g);position:absolute;inset:5px;border-radius:50%;background:#2f7fd6;border:1.5px solid #fff;box-sizing:border-box;line-height:17px;font-size:11px;box-shadow:0 1px 4px #0007}
+.lbh[data-h=move]{left:-23px;top:-23px;cursor:move}
+.lbh[data-h=rot]{right:-23px;top:-23px;cursor:grab}
+.lbh[data-h=size]{right:-23px;bottom:-23px;cursor:nwse-resize}
+.lbh[data-h=wide]{right:-23px;top:calc(50% - 15px);cursor:ew-resize}
+.lb.low .lbh[data-h=wide]{right:-46px}
+
+#lbar2{position:fixed;left:0;right:0;bottom:0;z-index:64;display:none;background:var(--panel);border-top:1px solid var(--gold);box-shadow:0 -8px 24px var(--shadow);color:var(--text);font-size:13px;padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+body.lbledit #lbar2{display:block}
+@media (min-width:761px){ body.lbledit:has(#drawer.open) #lbar2{right:min(460px,100vw)} }
+#lbar2 .lr{display:flex;align-items:center;gap:5px;overflow-x:auto;scrollbar-width:none;max-width:1120px;margin:0 auto}
+#lbar2 .lr::-webkit-scrollbar{display:none}
+#lbar2 .lr+.lr{margin-top:6px}
+#lbar2 button,#lbar2 select{flex:none;height:36px;min-width:36px;border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:8px;font-size:14px;cursor:pointer;padding:0 9px}
+#lbar2 select{font-size:16px;max-width:132px}
+#lbar2 button:hover:not(:disabled){border-color:var(--gold)}
+#lbar2 button:focus-visible,#lbar2 select:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+#lbar2 button:disabled{opacity:.35;cursor:default}
+#lbar2 button.on{background:var(--gold);color:#1b140a;border-color:var(--gold)}
+#lbar2 .go{background:var(--gold);color:#1b140a;border-color:var(--gold);font-weight:600}
+#lbar2 .sp{flex:1;min-width:4px}
+#lbar2 .sep{flex:none;width:1px;height:24px;background:var(--line);margin:0 2px}
+#lbSt{color:var(--muted);font-size:12px;line-height:1.2;text-align:right;min-width:0;margin-right:4px}
+#lbSt.bad{color:var(--warn)}
+#lbar2 .val{flex:none;min-width:30px;text-align:center;font-variant-numeric:tabular-nums;font-size:12.5px}
+#lbar2 .al{display:block;width:16px;height:12px;background:linear-gradient(currentColor,currentColor) 0 0/16px 2px no-repeat,linear-gradient(currentColor,currentColor) var(--p) 5px/10px 2px no-repeat,linear-gradient(currentColor,currentColor) 0 10px/16px 2px no-repeat}
+#lbar2 .chipc{display:inline-block;width:16px;height:16px;border-radius:4px;border:1px solid var(--muted);vertical-align:-3px;margin-left:5px}
+#lbar2 .chipc.none,#lbCol .none{background:linear-gradient(135deg,transparent 46%,#d33 46% 54%,transparent 54%),#fff!important}
+#lbar2 .tip{color:var(--muted);line-height:1.45;padding:4px 2px;min-height:36px;display:flex;align-items:center}
+#lbCol{display:none;flex-wrap:wrap;gap:7px;align-items:center;max-width:1120px;margin:0 auto 7px;padding:2px 2px 6px;border-bottom:1px solid var(--line)}
+#lbCol.open{display:flex}
+#lbCol b{font-weight:600;font-size:12.5px;margin-right:2px}
+#lbar2 #lbCol button{width:32px;height:32px;min-width:32px;padding:0;border-radius:50%}
+#lbar2 #lbCol button.on{outline:2.5px solid var(--gold);outline-offset:2px}
+#lbCol label{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:8px;height:34px;padding:0 8px;cursor:pointer}
+#lbCol input{width:28px;height:24px;border:0;padding:0;background:none;cursor:pointer}
+@media (max-width:760px){ #lbar2 .hide-sm{display:none} }

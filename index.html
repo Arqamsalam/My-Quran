@@ -97,8 +97,8 @@
   .stage{position:relative;margin:0 auto;line-height:0}
   .stage img{display:block;width:100%;height:auto;user-select:none;-webkit-user-drag:none}
   /* largest size that fits both the width and the height of the screen (dvh = height without the phone's address bar) */
-  .stage{width:calc(min(100%, calc((100vh - var(--barh) - 12px) * var(--ratio))) * var(--z,1))}
-  @supports (height:100dvh){ .stage{width:calc(min(100%, calc((100dvh - var(--barh) - 12px) * var(--ratio))) * var(--z,1))} }
+  .stage{width:calc(min(100%, calc((100vh - var(--barh) - var(--tb,0px) - 12px) * var(--ratio))) * var(--z,1))}
+  @supports (height:100dvh){ .stage{width:calc(min(100%, calc((100dvh - var(--barh) - var(--tb,0px) - 12px) * var(--ratio))) * var(--z,1))} }
   /* zoomed in: the poster area scrolls; drag with the mouse or swipe to move around */
   main{touch-action:pan-x pan-y}
   main.zoomed{display:block;overflow:auto;overscroll-behavior:contain;cursor:grab}
@@ -121,6 +121,7 @@
   body.fs #fsbar{display:flex}
   @media (min-width:761px){ body.fs:has(#drawer.open) #fsbar{right:calc(min(460px,100vw) + 10px)} }
   @media (max-width:760px){ body.fs:has(#drawer.open) #fsbar{display:none} #fsCount{display:none} #fsbar{right:8px;top:8px} }
+  @media (max-width:350px){ body.fs #zLvl{display:none} }
   #fsToast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:70;background:var(--hintbg);border:1px solid var(--line);color:var(--text);padding:9px 16px;border-radius:999px;font-size:13.5px;opacity:0;pointer-events:none;transition:opacity .3s;white-space:nowrap;max-width:92vw}
   #fsToast.on{opacity:1}
   .stage.swiping{will-change:transform}
@@ -128,6 +129,7 @@
   #zoom button{border:0;background:none;color:var(--gold2);font-size:20px;line-height:1;width:40px;height:38px;cursor:pointer}
   #zoom button:hover{background:var(--panel2)}
   #zoom button:disabled{opacity:.3;cursor:default}
+  #zoom #zText{width:auto;padding:0 12px;font-size:14px;font-weight:600;border-left:1px solid var(--line);white-space:nowrap}
   #zoom #zLvl{font-size:12.5px;width:56px;color:var(--text);border-left:1px solid var(--line);border-right:1px solid var(--line);font-variant-numeric:tabular-nums}
   @media (max-width:760px){ #zoom{left:8px;top:calc(var(--barh) + 8px)} body:has(#pop.open) #zoom{display:none} #hint{bottom:16px} }
   /* the verse drawer takes the right side; the poster (and its arrows) move into the space that is left */
@@ -588,6 +590,7 @@
   .fix .fitem{border-left-color:#d9773f} .ok .fitem{border-left-color:#6fc086} .art .fitem{border-left-color:#7fa6b8}
   .fempty{color:var(--muted);font-size:13px;padding:16px 0}
 </style>
+<link rel="stylesheet" href="labels.css">
 </head>
 <body>
 <div id="bar">
@@ -613,6 +616,7 @@
     <div class="seg" id="transMode"><button data-v="clear">The Clear Quran</button><button data-v="saheeh">Saheeh Intl.</button></div></div>
   <div class="rowc"><label><input type="checkbox" id="optTr"> Transliteration</label></div>
   <div class="rowc"><label><input type="checkbox" id="optShow"> Show hotspot outlines</label></div>
+  <div class="rowc"><label><input type="checkbox" id="optLabels" checked> Show my own text on the pictures</label></div>
   <div class="rowc"><span>Text size</span><span class="fsz" role="group" aria-label="Text size"><button data-fz="-1" title="Smaller text" aria-label="Smaller text">A−</button><b class="fszv">100%</b><button data-fz="1" title="Larger text" aria-label="Larger text">A+</button></span></div>
   <div class="rowc" style="flex-wrap:wrap;gap:6px"><span>Offline audio</span><small id="offSum" style="flex:1;min-width:160px;color:var(--muted)"></small><button id="offClear" class="seg" hidden style="padding:4px 10px;cursor:pointer;background:var(--panel2);color:var(--text)">Clear</button></div>
   <div class="rowc"><span>Arabic size</span><input type="range" id="optSize" min="18" max="40" value="24"></div>
@@ -627,7 +631,7 @@
   <div class="legend">
     <div><i style="background:var(--gold)"></i>Verse the panel cites or shows</div>
     <div><i style="background:var(--more)"></i>Neighbouring or recalled verse</div>
-    <div style="margin-top:4px">Hover a panel to read its verses · click to pin · Esc to close · ← → change poster · T starts a guided tour · D switches day / night · click any Arabic word for its meaning, grammar, ☆ vocabulary and highlights · + − 0 or Ctrl + scroll to zoom</div>
+    <div style="margin-top:4px">Hover a panel to read its verses · click to pin · Esc to close · ← → change poster · T starts a guided tour · D switches day / night · click any Arabic word for its meaning, grammar, ☆ vocabulary and highlights · + − 0 or Ctrl + scroll to zoom · E adds your own text to the picture</div>
   </div>
 </div>
 <section id="home" aria-label="Library"><div class="hwrap" id="homeIn"></div></section>
@@ -635,9 +639,9 @@
 <main><div class="stage" id="stage"><img id="img" alt=""></div></main>
 <button class="nav" id="prev" title="Previous poster (←)">‹</button>
 <button class="nav" id="next" title="Next poster (→)">›</button>
-<div id="fsbar" role="group" aria-label="Full screen controls"><button id="fsExit" title="Exit full screen (Esc)" aria-label="Exit full screen">✕ <b>Exit full screen</b></button><span id="fsCount"></span><button id="fsList" title="Verses" aria-label="Verses">☰</button></div>
+<div id="fsbar" role="group" aria-label="Full screen controls"><button id="fsExit" title="Exit full screen (Esc)" aria-label="Exit full screen">✕ <b>Exit<span class="hide-sm"> full screen</span></b></button><span id="fsCount"></span><button id="fsList" title="Verses" aria-label="Verses">☰</button></div>
 <div id="fsToast" aria-live="polite"></div>
-<div id="zoom" role="group" aria-label="Zoom"><button id="zOut" title="Zoom out (−)" aria-label="Zoom out">−</button><button id="zLvl" title="Fit to screen (0)">Fit</button><button id="zIn" title="Zoom in (+)" aria-label="Zoom in">+</button></div>
+<div id="zoom" role="group" aria-label="Zoom"><button id="zOut" title="Zoom out (−)" aria-label="Zoom out">−</button><button id="zLvl" title="Fit to screen (0)">Fit</button><button id="zIn" title="Zoom in (+)" aria-label="Zoom in">+</button><button id="zText" title="Add your own text to this picture (E)" aria-label="Add your own text to this picture" aria-pressed="false">✎ Text</button></div>
 <aside id="drawer">
   <div class="grip grip-v" title="Drag to the right to close"><i></i></div>
   <button class="dclose" id="dclose" title="Close" aria-label="Close panel">✕</button>
@@ -671,6 +675,7 @@
 <script src="roots_core.js"></script>
 <script src="why.js"></script>
 <script src="words.js"></script>
+<script src="labels.js"></script>
 <script>
 (() => {
   const VB = window.VERSES_BY_SURAH || {}, PB = window.PARTS_BY_SURAH || {};
@@ -1991,6 +1996,10 @@
     if (e.key === 'Escape' && fsOn() && !wPinned && !pop.classList.contains('open') && !tour) exitFs();
   }, true);
   addEventListener('hashchange', () => setTimeout(() => { if (document.body.classList.contains('home')) exitFs(); }, 0));
+  // ---------- my own text on the posters (labels.js) ----------
+  const labels = window.initLabels({ stage, main: mainEl, onEnter: () => { endTour(); hideWord(true); hidePop(true); $('#settings').classList.remove('open'); $('#btnSet').classList.remove('on'); if (innerWidth <= 760) closeDrawerNow(); } });
+  labels.hide(!!st.nolabels); $('#optLabels').checked = !st.nolabels;
+  $('#optLabels').onchange = e => { st.nolabels = !e.target.checked; save(); labels.hide(st.nolabels); };
   const resetStage = () => { stage.style.transition = ''; stage.style.transform = ''; stage.style.opacity = ''; stage.classList.remove('swiping'); };
 
   // slide the current poster out, switch, slide the new one in
@@ -2010,7 +2019,7 @@
   }
   let sw = null, swiped = false;
   mainEl.addEventListener('touchstart', e => {
-    if (!fsOn() || z > 1 || e.touches.length !== 1) { sw = null; return; }
+    if (!fsOn() || labels.on || z > 1 || e.touches.length !== 1) { sw = null; return; }
     const t = e.touches[0]; sw = { x: t.clientX, y: t.clientY, at: performance.now(), lock: null, dx: 0 };
   }, { passive: true });
   mainEl.addEventListener('touchmove', e => {
@@ -2115,7 +2124,7 @@
     const all = p.spots.map((s, i) => i), main = all.filter(i => !isScene(p.spots[i].label) && (p.spots[i].key.length || (p.spots[i].more || []).length));
     return main.length >= 3 ? main : all;
   }
-  function startTour(){
+  function startTour(){ labels.edit(false);
     if (!cur || document.body.classList.contains('home')) return;
     const order = tourOrder(cur);
     tour = { order, n: order.length, nv: order.filter(i => !isMetaSpot(cur.spots[i])).length, i: 0, knew: 0, shown: !st.test, again: new Set() };
@@ -2398,7 +2407,7 @@
     npUpdate();
   }
   function showHome(){
-    endTour(); hidePop(true); cur = null;
+    endTour(); hidePop(true); labels.leave(); cur = null;
     document.body.classList.add('home'); $('#drawer').classList.remove('open'); $('#btnList').classList.remove('on'); $('#btnFacts').classList.remove('on');
     document.title = "Qur'an Memory Stories"; $('#surahs').value = '';
     renderHome(); $('#home').scrollTop = 0; npUpdate();
@@ -2438,6 +2447,7 @@
         pinned = true; showPop(s, el, [e.clientX, e.clientY]); });
       stage.appendChild(el);
     });
+    labels.show(`${S.id}-${p.id}`);
     $('#prev').disabled = !P[P.indexOf(p) - 1];
     $('#next').disabled = !P[P.indexOf(p) + 1];
 
