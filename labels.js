@@ -168,7 +168,8 @@ window.initLabels = ({ stage, main, onEnter }) => {
     else if (e.type === 'pointerup' && m.was && !m.handle) startTyping(m.l); };       // tap a chosen label again: type in it
   layer.addEventListener('pointerup', endAct); layer.addEventListener('pointercancel', endAct);
   layer.addEventListener('dblclick', e => { const el = on && e.target.closest('.lb'); if (el && !e.target.closest('.lbh') && !typing) startTyping(labs[el.dataset.id]); });
-  layer.addEventListener('click', e => e.stopPropagation());
+  layer.addEventListener('click', e => { e.stopPropagation();
+    const el = !on && e.target.closest('.lb'); if (el) { const id = el.dataset.id; edit(true); if (on) pick(id); } });       // tap any label, any time: it is chosen and ready to change
   // empty part of the poster: one tap lets go, a double tap adds text there
   let tap = null;
   main.addEventListener('click', e => { if (!on || e.target.closest('.lb')) return; const had = !!sel; pick(null); closeCol();

@@ -2,6 +2,8 @@
 #lbl{position:absolute;inset:0;z-index:3;pointer-events:none;line-height:1.3}
 .stage.nolabels #lbl{display:none}
 .lb{position:absolute;width:max-content;max-width:70%;transform:translate(-50%,-50%) rotate(var(--r,0deg));font-size:calc(var(--u,8px) * var(--s,3))}
+.lb{pointer-events:auto;cursor:pointer}
+body:not(.lbledit) .lb:hover{outline:1.5px dashed #2f7fd6;outline-offset:3px}
 .lbt{white-space:pre-wrap;overflow-wrap:anywhere;padding:.18em .42em;border-radius:.28em;outline:none;min-width:1.2em;min-height:1.3em;unicode-bidi:plaintext}
 .lbh{display:none}
 body.lbledit .stage .spot{pointer-events:none}
@@ -9,7 +11,7 @@ body.lbledit main{bottom:var(--tb,0px)}
 body.lbledit #np{bottom:calc(var(--tb,0px) + 10px)}
 body.lbledit #hint{display:none}
 body.lbledit #zText{background:var(--gold);color:#1b140a}
-body.lbledit .lb{pointer-events:auto;cursor:move;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+body.lbledit .lb{cursor:move;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 body.lbledit .lb:hover{outline:1.5px dashed #2f7fd6;outline-offset:3px}
 body.lbledit .lb.sel{outline:2px solid #2f7fd6;outline-offset:3px;z-index:2}
 .lb.typing,.lb.typing .lbt{cursor:text!important;user-select:text!important;-webkit-user-select:text!important;touch-action:auto!important}
