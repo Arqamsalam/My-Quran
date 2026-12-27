@@ -250,6 +250,9 @@
   .ar{font-family:"UthmanicHafs","Amiri Quran",serif;direction:rtl;text-align:right;line-height:2.15;margin:2px 0 8px;font-size:calc(var(--arsize,24px) * var(--fs,1));color:var(--pink);font-weight:400}
   .tr{font-style:italic;font-family:Figtree,Inter,sans-serif;font-size:calc(14px * var(--fs,1));color:var(--ptr);margin:6px 0 4px;line-height:1.55}
   .en{font-family:Figtree,Inter,sans-serif;font-size:calc(16.5px * var(--fs,1));line-height:1.65;margin:6px 0 2px;color:var(--pink)}
+  /* verse number in front of the translation (a pseudo-element, so read-aloud highlighting and copying are untouched) */
+  .en[data-n]::before,.hide-en .ur[data-n]::before{content:attr(data-n);display:inline-block;direction:ltr;font:600 .82em/1.5 Figtree,Inter,sans-serif;color:var(--pacc);background:var(--pbg);border:1px solid var(--pbd);border-radius:7px;padding:0 .5em;margin-inline-end:.55em;font-variant-numeric:tabular-nums}
+  .hide-en .ur[data-n]::before{margin:0 0 0 .55em}
   .ur{font-family:"Noto Nastaliq Urdu",serif;direction:rtl;text-align:right;font-size:calc(17px * var(--fs,1));line-height:2.4;margin:8px 0 0;color:var(--pink)}
   .sect{font:600 11.5px Figtree,Inter,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--pmuted);padding:14px 18px 0}
 
@@ -821,7 +824,7 @@
           <button class="vb" data-a="more" title="More" aria-label="More">${svg('more')}</button></div></div>
       <div class="vmenu"><a href="https://quran.com/${sid}/${n}" target="_blank" rel="noopener">Open on quran.com ↗</a><a href="https://quran.com/${k}/tafsirs" target="_blank" rel="noopener">Read the tafsir on quran.com ↗</a></div>
       <div class="ar">${arWords(sid, n, v)} <span class="vno" title="${nameOf(sid)} ${k}">${toArabicNum(n)}</span></div>
-      <div class="tr">${esc(v.tr)}</div><div class="en">${enText(v.en)}</div><div class="ur">${esc(v.ur)}</div>
+      <div class="tr">${esc(v.tr)}</div><div class="en" data-n="${k}">${enText(v.en)}</div><div class="ur" data-n="${k}">${esc(v.ur)}</div>
       <textarea class="vnote ${note ? 'open' : ''}" placeholder="Write a note — it is saved in this browser">${esc(note)}</textarea></div>`;
   };
   // ---------- audio: Arabic recitation and English reading ----------
