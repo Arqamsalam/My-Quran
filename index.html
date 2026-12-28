@@ -245,20 +245,20 @@
   .vb .lbl{font:700 9px Figtree,Inter,sans-serif;letter-spacing:.04em;position:absolute;right:2px;bottom:3px;color:inherit}
   .vb{position:relative}
   .en.speaking{background:linear-gradient(90deg,rgba(46,125,110,.10),rgba(46,125,110,.03));border-radius:8px;box-shadow:-10px 0 0 rgba(46,125,110,.10),10px 0 0 rgba(46,125,110,.03)}
-  .en .said{background:rgba(46,125,110,.16);border-radius:4px}
+  /* the word being spoken */
+  .sw{border-radius:5px}
+  .nowsaid,.ar .w.nowsaid{background:#ffd766;color:#1b140a;border-radius:5px;box-shadow:0 0 0 2px #ffd766}
   #settings select{max-width:170px;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:7px;padding:4px 6px;font-size:12px}
   #settings .sub{font-size:11.5px;color:var(--muted);margin:-4px 0 6px;line-height:1.45}
   .ar{font-family:"UthmanicHafs","Amiri Quran",serif;direction:rtl;text-align:right;line-height:2.15;margin:2px 0 8px;font-size:calc(var(--arsize,24px) * var(--fs,1));color:var(--pink);font-weight:400}
   .tr{font-style:italic;font-family:Figtree,Inter,sans-serif;font-size:calc(14px * var(--fs,1));color:var(--ptr);margin:6px 0 4px;line-height:1.55}
   .en{font-family:Figtree,Inter,sans-serif;font-size:calc(16.5px * var(--fs,1));line-height:1.65;margin:6px 0 2px;color:var(--pink)}
-  /* the English button: big and gold everywhere; Arabic: small, beside it */
-  .vb.enb{display:inline-flex;align-items:center;justify-content:center;gap:7px;width:auto;height:44px;padding:0 18px 0 13px;border-radius:999px;background:var(--gold);color:#1b140a;font:600 15.5px Figtree,Inter,sans-serif;flex:none}
-  .vb.enb:hover,.vb.enb.on{background:#e9bb5c;color:#1b140a} .vb.enb.on{box-shadow:0 0 0 2px var(--pcard),0 0 0 4px var(--gold)}
-  .vb.enb svg{width:22px;height:22px;fill:currentColor}
-  .vbar .vb.enb{flex:1 1 auto;max-width:230px}
-  .vb.arb{width:36px;height:36px;margin:0 2px 0 4px} .vb.arb svg{width:17px;height:17px;margin:-7px 6px 0 0}
-  .row .vb.enb{width:auto;height:36px;font-size:14px;padding:0 14px 0 9px} .row .vb.enb svg{width:19px;height:19px} .row .vb.enb.on{box-shadow:none}
-  .votd .vb.enb{display:inline-flex;width:auto;height:40px;border-radius:999px;background:var(--gold);color:#1b140a;padding:0 16px 0 11px} .votd .vb.enb:hover,.votd .vb.enb.on{background:#e9bb5c;color:#1b140a} .votd .hbar>div,.votd .hbar>span{flex-wrap:nowrap}
+  /* the English button: solid gold, about as tall as a line of text; Arabic: small, beside it */
+  .vb.enb{display:inline-flex;align-items:center;justify-content:center;gap:5px;width:auto;min-width:88px;height:32px;padding:0 12px 0 8px;border-radius:9px;background:var(--gold);color:#1b140a;font:700 13.5px/1 Figtree,Inter,sans-serif;flex:none;border:1px solid #8a641e;border-bottom-width:3px}
+  .vb.enb:hover,.vb.enb.on,.votd .vb.enb:hover,.votd .vb.enb.on{background:#e9bb5c;color:#1b140a} .vb.enb:active,.vb.enb.on{border-bottom-width:1px;padding-top:2px}
+  .vb.enb svg{width:16px;height:16px;fill:currentColor;stroke-width:1.5}
+  .vb.arb{width:34px;height:34px;margin:0 2px 0 4px} .vb.arb svg{width:16px;height:16px;margin:-7px 6px 0 0}
+  .row .vb.enb,.votd .vb.enb{display:inline-flex;width:auto;height:30px;border-radius:9px;border:1px solid #8a641e;border-bottom-width:3px;background:var(--gold);color:#1b140a} .votd .hbar>span{flex-wrap:nowrap}
   /* verse number in front of the translation (a pseudo-element, so read-aloud highlighting and copying are untouched) */
   .en[data-n]::before,.hide-en .ur[data-n]::before{content:attr(data-n);display:inline-block;direction:ltr;font:600 .82em/1.5 Figtree,Inter,sans-serif;color:var(--pacc);background:var(--pbg);border:1px solid var(--pbd);border-radius:7px;padding:0 .5em;margin-inline-end:.55em;font-variant-numeric:tabular-nums}
   .hide-en .ur[data-n]::before{margin:0 0 0 .55em}
@@ -302,7 +302,6 @@
   .row .vb.on:not(.enb){color:var(--gold2)}
   .row .vaudio{font-size:12.5px;margin:2px 0 4px;color:var(--muted)}
   .row .en.speaking{background:rgba(217,169,74,.12);border-radius:8px}
-  .row .en .said{background:rgba(217,169,74,.3);border-radius:4px}
   .row{padding:10px 14px;border-bottom:1px solid var(--rowline);cursor:pointer}
   .row:hover,.row.sel{background:var(--panel2)}
   .row .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -688,6 +687,7 @@
 <script src="why.js"></script>
 <script src="words.js"></script>
 <script src="labels.js"></script>
+<script src="follow.js"></script>
 <script>
 (() => {
   const VB = window.VERSES_BY_SURAH || {}, PB = window.PARTS_BY_SURAH || {};
@@ -883,7 +883,7 @@
     if (!hasCaches) throw new Error('This browser cannot store audio for offline use.');
     try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (_) {}
     const c = await caches.open(OFF), urls = surahAudio(x).filter(u => !offKeys.has(u)), total = urls.length;
-    let i = 0, done = 0, bytes = 0, fails = 0; saving = x.id;
+    let i = 0, done = 0, bytes = 0, fails = 0; saving = x.id; follow.warm();       // the word times too, so the highlight works offline
     const worker = async () => {
       while (i < urls.length && saving === x.id) {
         const u = urls[i++]; let ok = false;
@@ -922,7 +922,7 @@
     if ('speechSynthesis' in window) speechSynthesis.cancel();
     if ('mediaSession' in navigator) try { navigator.mediaSession.playbackState = 'none'; } catch (_) {}
     setTimeout(npUpdate, 0);
-    if (playing) { setBtn(playing.b, false, playing.kind); const en = playing.card && playing.card.querySelector('.en'); if (en) { en.classList.remove('speaking'); if (en.dataset.plain) { en.innerHTML = en.dataset.plain; delete en.dataset.plain; } } }
+    if (playing) { setBtn(playing.b, false, playing.kind); const en = playing.card && playing.card.querySelector('.en'); if (en) { en.classList.remove('speaking'); } }
     playing = null;
   }
   const note = (card, html) => { if (!card || !card.querySelector('.vbar, .rbar, .hbar')) return; const old = card.querySelector('.vaudio'); if (old) old.remove(); card.querySelector('.vbar, .rbar, .hbar').insertAdjacentHTML('afterend', `<div class="vaudio">${html}</div>`); };
@@ -959,7 +959,7 @@
     if (card && ch.mode === 'pop' && !card.querySelector('.tfx')) toggleTf(card);
     const b = card && card.querySelector('[data-a="tf"]');
     if (playing) setBtn(playing.b, false, 'tf');
-    nowK = k; playing = { card, b, kind: 'tf', k }; audio.__end = sg.e; setBtn(b, true, 'tf'); mediaMeta(k, 'tf');
+    nowK = k; playing = { card, b, kind: 'tf', k }; audio.__end = sg.e; audio.__start = sg.s; setBtn(b, true, 'tf'); mediaMeta(k, 'tf');
     if (card && !document.hidden) card.scrollIntoView({ block: 'center', behavior: 'smooth' });
     if (!card && (ch.mode === 'seq' || ch.mode === 'tf') && !document.hidden) followVerse(sid, n);
   }
@@ -1049,11 +1049,12 @@
     on('play', () => { if (audio && sessPaused) { sessPaused = false; audio.play().catch(() => {}); ms.playbackState = 'playing'; npUpdate(); } });
     on('nexttrack', () => skipVerse(1)); on('previoustrack', () => skipVerse(-1)); on('stop', () => stopAll());
   }
+  const follow = initFollow({ now: () => playing, audio: () => audio, saheeh: () => transNow() !== 'clear' });
   function playFile(card, b, kind, url, onFail, seg){
     const a = getPlayer(), tok = ++playTok, k = nowK, au = absUrl(url);
     a.onended = a.onpause = a.onerror = a.ontimeupdate = null;
     audio = a; playing = { card, b, kind, k }; setBtn(b, true, kind);
-    a.__end = seg ? seg.e : Infinity;
+    a.__end = seg ? seg.e : Infinity; a.__start = seg ? seg.s : 0; follow.go();
     if (kind === 'en' && card) { const en = card.querySelector('.en'); en && en.classList.add('speaking'); }
     a.onended = () => { if (tok === playTok && audio === a) finishClip(); };
     // a pause the person makes (or the system makes) mid-verse stops; the lock-screen pause only pauses (sessPaused)
@@ -1113,13 +1114,13 @@
     const text = v.en.replace(/\s+/g, ' ').trim();
     const parts = text.match(/[^.!?;:]+[.!?;:]*["”’']?\s*/g) || [text];
     const chunks = []; parts.forEach(pt => { while (pt.length > 220) { let k = pt.lastIndexOf(', ', 220); if (k < 60) k = pt.lastIndexOf(' ', 220); chunks.push(pt.slice(0, k + 1)); pt = pt.slice(k + 1); } if (pt.trim()) chunks.push(pt); });
-    const en = card && card.querySelector('.en'); if (en) { en.dataset.plain = en.innerHTML; en.classList.add('speaking'); }
+    const en = card && card.querySelector('.en'); if (en) en.classList.add('speaking');
     const vc = pickVoice(), k = nowK; playing = { card, b, kind: 'en', k }; setBtn(b, true, 'en'); mediaMeta(k, 'en');
-    let done = 0;
-    chunks.forEach((c, i) => {
+    let done = 0; const hear = follow.speech(playing, text);
+    chunks.forEach(c => {
       const u = new SpeechSynthesisUtterance(c.replace(/[\[\]˹˺]/g, '')); if (vc) { u.voice = vc; u.lang = vc.lang; } else u.lang = 'en-GB';
       u.rate = 0.95 * speed(); u.pitch = 1;
-      u.onstart = () => { if (playing && playing.k === k && en && playing.card === card) { const before = chunks.slice(0, i).join(''); en.innerHTML = enText(before) + '<span class="said">' + enText(c) + '</span>' + enText(chunks.slice(i + 1).join('')); } };
+      hear(u, c, /[\[\]˹˺]/);
       u.onend = u.onerror = () => { if (++done === chunks.length && playing && playing.k === k && playing.kind === 'en') finishClip(); };
       speechSynthesis.speak(u);
     });
@@ -1317,9 +1318,9 @@
     const parts = text.match(/[^.!?;:\n]+[.!?;:\n]*["”’']?\s*/g) || [text], chunks = [];
     parts.forEach(pt => { while (pt.length > 220) { let k = pt.lastIndexOf(', ', 220); if (k < 60) k = pt.lastIndexOf(' ', 220); chunks.push(pt.slice(0, k + 1)); pt = pt.slice(k + 1); } if (pt.trim()) chunks.push(pt); });
     const me = { card, b, kind: 'bp', k: null, bp: { sid, i, all, where, tts: true } }; playing = me; setBtn(b, true, 'bp'); bpMark(); bpMeta();
-    const vc = pickVoice(); let done = 0;
+    const vc = pickVoice(); let done = 0; const hear = follow.speech(me, text, h.trim().split(/\s+/).length);
     chunks.forEach(c => { const u = new SpeechSynthesisUtterance(c.replace(/[\u0600-\u06FF]+/g, '')); if (vc) { u.voice = vc; u.lang = vc.lang; } else u.lang = 'en-GB';
-      u.rate = 0.95 * speed(); u.onend = u.onerror = () => { if (++done === chunks.length && playing === me) finishClip(); }; speechSynthesis.speak(u); });
+      u.rate = 0.95 * speed(); hear(u, c, /[\u0600-\u06FF]/); u.onend = u.onerror = () => { if (++done === chunks.length && playing === me) finishClip(); }; speechSynthesis.speak(u); });
   }
   function bpNext(p){
     const { sid, i, all, where } = p.bp;
@@ -1327,7 +1328,7 @@
     const nx = bpSeg(sid, i + 1);
     if (nx && audio && !audio.paused && (audio.__file === nx.f || audio.__file === bpAlt(nx.f)) && Math.abs(audio.currentTime - nx.s) < 1.5) {      // the next section follows straight on in the same file
       setBtn(p.b, false, 'bp'); const card = bpCardFor(sid, i + 1, where), b = card && card.querySelector('.bpp');
-      playing = { card, b, kind: 'bp', k: null, bp: { sid, i: i + 1, all, where } }; audio.__end = nx.e; setBtn(b, true, 'bp'); bpMark(); bpMeta(); return;
+      playing = { card, b, kind: 'bp', k: null, bp: { sid, i: i + 1, all, where } }; audio.__end = nx.e; audio.__start = nx.s; setBtn(b, true, 'bp'); bpMark(); bpMeta(); return;
     }
     playBp(sid, i + 1, true, where);
   }

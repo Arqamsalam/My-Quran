@@ -6,3 +6,6 @@ tafsir/
 bigpic/*.src
 __pycache__/
 bpmp4/
+
+# word times of the private tafsir reading
+sync/tf.js
