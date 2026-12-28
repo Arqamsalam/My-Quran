@@ -216,7 +216,8 @@
   .verse.more{background:var(--pcard)}
   .vbar{display:flex;justify-content:space-between;align-items:center;margin:0 -6px 2px}
   .vbar>div{display:flex;align-items:center;gap:2px}
-  .vbar{flex-wrap:wrap}
+  .vbar{flex-wrap:wrap;row-gap:4px}
+  .vbar>div{flex:1 1 100%;flex-wrap:wrap} .vbar .gap{flex:1}
   .vbar .speedSeg.mini{margin:0 4px;border-radius:7px}
   .vbar .speedSeg.mini button{padding:3px 6px;font-size:11px;line-height:1.2}
   .vb{width:36px;height:36px;border:0;background:none;border-radius:9px;color:var(--picon);cursor:pointer;display:grid;place-items:center;padding:0}
@@ -250,6 +251,14 @@
   .ar{font-family:"UthmanicHafs","Amiri Quran",serif;direction:rtl;text-align:right;line-height:2.15;margin:2px 0 8px;font-size:calc(var(--arsize,24px) * var(--fs,1));color:var(--pink);font-weight:400}
   .tr{font-style:italic;font-family:Figtree,Inter,sans-serif;font-size:calc(14px * var(--fs,1));color:var(--ptr);margin:6px 0 4px;line-height:1.55}
   .en{font-family:Figtree,Inter,sans-serif;font-size:calc(16.5px * var(--fs,1));line-height:1.65;margin:6px 0 2px;color:var(--pink)}
+  /* the English button: big and gold everywhere; Arabic: small, beside it */
+  .vb.enb{display:inline-flex;align-items:center;justify-content:center;gap:7px;width:auto;height:44px;padding:0 18px 0 13px;border-radius:999px;background:var(--gold);color:#1b140a;font:600 15.5px Figtree,Inter,sans-serif;flex:none}
+  .vb.enb:hover,.vb.enb.on{background:#e9bb5c;color:#1b140a} .vb.enb.on{box-shadow:0 0 0 2px var(--pcard),0 0 0 4px var(--gold)}
+  .vb.enb svg{width:22px;height:22px;fill:currentColor}
+  .vbar .vb.enb{flex:1 1 auto;max-width:230px}
+  .vb.arb{width:36px;height:36px;margin:0 2px 0 4px} .vb.arb svg{width:17px;height:17px;margin:-7px 6px 0 0}
+  .row .vb.enb{width:auto;height:36px;font-size:14px;padding:0 14px 0 9px} .row .vb.enb svg{width:19px;height:19px} .row .vb.enb.on{box-shadow:none}
+  .votd .vb.enb{display:inline-flex;width:auto;height:40px;border-radius:999px;background:var(--gold);color:#1b140a;padding:0 16px 0 11px} .votd .vb.enb:hover,.votd .vb.enb.on{background:#e9bb5c;color:#1b140a} .votd .hbar>div,.votd .hbar>span{flex-wrap:nowrap}
   /* verse number in front of the translation (a pseudo-element, so read-aloud highlighting and copying are untouched) */
   .en[data-n]::before,.hide-en .ur[data-n]::before{content:attr(data-n);display:inline-block;direction:ltr;font:600 .82em/1.5 Figtree,Inter,sans-serif;color:var(--pacc);background:var(--pbg);border:1px solid var(--pbd);border-radius:7px;padding:0 .5em;margin-inline-end:.55em;font-variant-numeric:tabular-nums}
   .hide-en .ur[data-n]::before{margin:0 0 0 .55em}
@@ -290,7 +299,7 @@
   .row .rbar{display:flex;align-items:center;gap:2px;min-height:34px}
   .row .rbar .vnum{margin-right:auto}
   .row .vb{width:32px;height:32px}
-  .row .vb.on{color:var(--gold2)}
+  .row .vb.on:not(.enb){color:var(--gold2)}
   .row .vaudio{font-size:12.5px;margin:2px 0 4px;color:var(--muted)}
   .row .en.speaking{background:rgba(217,169,74,.12);border-radius:8px}
   .row .en .said{background:rgba(217,169,74,.3);border-radius:4px}
@@ -809,16 +818,17 @@
   if (!st.notes || typeof st.notes !== 'object') st.notes = {};
   // Saheeh International marks added words with [ ]; show them as ˹ ˺, as quran.com does (The Clear Quran already uses ˹ ˺)
   const enText = t => esc(t).replace(/\[/g, '˹').replace(/\]/g, '˺');
+  // English is the main button; the Arabic recitation sits beside it, smaller
+  const enFace = on => svg(on ? 'stop' : 'play') + `<span>${on ? 'Stop' : 'English'}</span>`, arFace = on => svg(on ? 'pause' : 'play') + '<span class="lbl">AR</span>';
+  const audioBtns = `<button class="vb enb" data-a="en" title="Listen to the English translation" aria-label="Listen to the English translation">${enFace(false)}</button><button class="vb arb" data-a="play" title="Play the Arabic recitation (Mishary Alafasy)" aria-label="Play the Arabic recitation">${arFace(false)}</button>`;
   const verseHTML = (n, kind, sid = S.id) => {
     const v = verseOf(sid, n); if (!v) return '';
     const k = `${sid}:${n}`, bm = !!st.bm[k], note = st.notes[k] || '';
     return `<div class="verse ${kind === 'more' ? 'more' : ''}" data-k="${k}">
-      <div class="vbar"><div><button class="vb" data-a="play" title="Play the Arabic recitation (Mishary Alafasy)" aria-label="Play the Arabic recitation">${svg('play')}</button>
-          <button class="vb" data-a="en" title="Listen to the English translation" aria-label="Listen to the English translation">${svg('speak')}<span class="lbl">EN</span></button>
-          <span class="seg speedSeg mini" title="English reading speed">${[1, 1.25, 1.5].map(x => `<button data-s="${x}" class="${x === speed() ? 'on' : ''}">${x}×</button>`).join('')}</span>
-          <button class="vb ${bm ? 'on' : ''}" data-a="bm" title="${bm ? 'Remove bookmark' : 'Bookmark this verse'}" aria-label="Bookmark">${svg('bm')}</button>${tfBtn(sid, n)}
-</div>
-        <div><button class="vb" data-a="copy" title="Copy verse and translation" aria-label="Copy">${svg('copy')}</button>
+      <div class="vbar"><div>${audioBtns}
+          <span class="seg speedSeg mini" title="English reading speed">${[1, 1.25, 1.5].map(x => `<button data-s="${x}" class="${x === speed() ? 'on' : ''}">${x}×</button>`).join('')}</span></div>
+        <div><button class="vb ${bm ? 'on' : ''}" data-a="bm" title="${bm ? 'Remove bookmark' : 'Bookmark this verse'}" aria-label="Bookmark">${svg('bm')}</button>${tfBtn(sid, n)}<i class="gap"></i>
+          <button class="vb" data-a="copy" title="Copy verse and translation" aria-label="Copy">${svg('copy')}</button>
           <button class="vb" data-a="share" title="Share a link to this verse" aria-label="Share">${svg('share')}</button>
           <button class="vb ${note ? 'on' : ''}" data-a="note" title="My note on this verse" aria-label="Note">${svg('note')}</button>
           <button class="vb" data-a="more" title="More" aria-label="More">${svg('more')}</button></div></div>
@@ -905,7 +915,7 @@
     const b = document.getElementById('offClear'); if (b) b.hidden = !offKeys.size;
   }
   const pad3 = x => String(x).padStart(3, '0');
-  const setBtn = (b, on, kind) => { if (!b || !b.isConnected) return; if (b.dataset.lbl) { b.textContent = on ? '■ Stop' : b.dataset.lbl; b.classList.toggle('on', on); return; } b.innerHTML = on ? svg(kind === 'play' ? 'pause' : 'stop') : svg(kind === 'play' ? 'play' : 'speak') + (kind === 'en' ? '<span class="lbl">EN</span>' : ''); b.classList.toggle('on', on); };
+  const setBtn = (b, on, kind) => { if (!b || !b.isConnected) return; if (b.dataset.lbl) { b.textContent = on ? '■ Stop' : b.dataset.lbl; b.classList.toggle('on', on); return; } b.innerHTML = kind === 'play' ? arFace(on) : kind === 'en' ? enFace(on) : svg(on ? 'stop' : 'speak'); b.classList.toggle('on', on); };
   function stopAll(){
     chain = null; playTok++; sessPaused = false;
     if (audio) { const a = audio; audio = null; a.onpause = a.onended = a.onerror = a.ontimeupdate = null; a.pause(); }
@@ -2307,8 +2317,7 @@
           <span class="go">${lastP ? 'Continue' : 'Start'} ›</span></a>
         <div class="votd" data-k="${vk}">
           <div class="hbar"><span class="k">Verse of the day · ${esc(vx.name)} ${vk}</span><span class="vbtns">
-            <button class="vb" data-a="play" title="Play the recitation" aria-label="Play the recitation">${svg('play')}</button>
-            <button class="vb" data-a="en" title="Listen in English" aria-label="Listen in English">${svg('speak')}<span class="lbl">EN</span></button>
+            ${audioBtns}
             <button class="vb ${st.bm[vk] ? 'on' : ''}" data-a="bm" title="${st.bm[vk] ? 'Remove bookmark' : 'Bookmark this verse'}" aria-label="Bookmark">${svg('bm')}</button></span></div>
           <div class="ar">${arWords(vx.id, vn, vv)}</div><div class="en">${enText(vv.en)}</div>
           <button class="vgo" data-s="${vx.id}" data-n="${vn}">See it in its poster ›</button></div>
@@ -2469,8 +2478,7 @@
       const row = document.createElement('div'); row.className = 'row';
       row.dataset.k = `${S.id}:${n}`;
       row.innerHTML = `<div class="rbar"><span class="vnum ${where.length ? '' : 'more'}">${S.id}:${n}</span>
-          <button class="vb" data-a="play" title="Play the Arabic recitation (Mishary Alafasy)" aria-label="Play the Arabic recitation">${svg('play')}</button>
-          <button class="vb" data-a="en" title="Listen to the English translation" aria-label="Listen to the English translation">${svg('speak')}<span class="lbl">EN</span></button>
+          ${audioBtns}
           <button class="vb ${st.bm[`${S.id}:${n}`] ? 'on' : ''}" data-a="bm" title="${st.bm[`${S.id}:${n}`] ? 'Remove bookmark' : 'Bookmark this verse'}" aria-label="Bookmark">${svg('bm')}</button>${tfBtn(S.id, n)}</div>
         <div class="ar">${arWords(S.id, n, V[n])}</div><div class="tr full">${esc(V[n].tr)}</div><div class="en">${enText(V[n].en)}</div><div class="ur full">${esc(V[n].ur)}</div>`;
       row.onclick = e => {
