@@ -21,7 +21,7 @@ window.initFollow = ({ now, audio, saheeh }) => {
     if (kind === 'play') { const w = [...card.querySelectorAll('.ar .w')]; return w.length ? w : spans(card.querySelector('.ar')); }
     if (kind === 'en') return spans(card.querySelector('.en'));
     if (kind === 'bp') return spans(card.querySelector('.bpt'));
-    return [...card.querySelectorAll('.tfx .tft, .tfx .tfn')].flatMap(spans);
+    return [...card.querySelectorAll('.tft, .tfn')].flatMap(spans);
   };
   const at = (t, x) => { let a = 0, b = t.length - 1, r = -1; while (a <= b) { const m = (a + b) >> 1; if (t[m] <= x) { r = m; a = m + 1; } else b = m - 1; } return r; };
 
