@@ -43,6 +43,6 @@ for v in d['v']:
 out = f'tafsir/{SID}-1.m4a'
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 's16le', '-ar', str(SR), '-ac', '1', '-i', '-', '-c:a', 'aac', '-b:a', '64k', '-movflags', '+faststart', out], input=np.concatenate(pcm).astype('<i2').tobytes(), check=True)
 d.update(files=[os.environ.get('URL', out)], seg=seg, voice=f'Gemini ({VOICE})')
-open(f'tafsir{SID}.js', 'w').write(f"// Tafhim al-Qur'an, Sayyid Abul A'la Maududi, from englishtafsir.com. Copyrighted: kept out of the public repository (.gitignore).\nwindow.TAFSIR = Object.assign(window.TAFSIR || {{}}, {{ {SID}: " + json.dumps(d, ensure_ascii=False, separators=(',', ':')) + ' });\n')
-open(f'sync/tf{SID}.js', 'w').write(f'// Tafsir word times (private, like tafsir{SID}.js).\n(window.SYNC = window.SYNC || {{}}).tf{SID} = ' + json.dumps(times) + ';\n')
+open(f'tafsir{SID}.js', 'w').write(f"// Tafhim al-Qur'an, Sayyid Abul A'la Maududi, from englishtafsir.com. Source link is shown with the text.\nwindow.TAFSIR = Object.assign(window.TAFSIR || {{}}, {{ {SID}: " + json.dumps(d, ensure_ascii=False, separators=(',', ':')) + ' });\n')
+open(f'sync/tf{SID}.js', 'w').write(f'// Tafsir word times for tafsir{SID}.js.\n(window.SYNC = window.SYNC || {{}}).tf{SID} = ' + json.dumps(times) + ';\n')
 print('done', round(t / 60, 1), 'minutes')

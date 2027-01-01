@@ -1,6 +1,7 @@
 clearquran.js
-tafsir[0-9]*.js
-tafsir/
+# At-Tawbah: the newer Islamic Foundation translation, not free to republish
+tafsir9.js
+tafsir/9-*
 
 # Big Picture build stamps
 bigpic/*.src
@@ -8,4 +9,4 @@ __pycache__/
 bpmp4/
 
 # word times of the private tafsir reading
-sync/tf*.js
+sync/tf.js
