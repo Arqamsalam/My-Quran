@@ -472,13 +472,17 @@
   details.howto summary{cursor:pointer;color:var(--gold2);font-weight:600;font-size:14px}
   details.howto .how{margin:10px 0 4px}
   /* now playing */
-  #np{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:66;display:flex;align-items:center;gap:2px;background:var(--panel);border:1px solid var(--gold);border-radius:999px;padding:4px 6px 4px 14px;box-shadow:0 12px 30px var(--shadow);max-width:calc(100vw - 20px)}
+  #np{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:66;display:flex;align-items:center;gap:4px;width:max-content;background:var(--panel);border:1px solid var(--gold);border-radius:999px;padding:8px 8px 8px 18px;box-shadow:0 12px 30px var(--shadow);max-width:calc(100vw - 16px)}
   #np[hidden]{display:none}
-  #np .npd{width:8px;height:8px;border-radius:50%;background:var(--done);margin-right:8px;animation:npPulse 1.2s infinite}
+  #np .npd{width:8px;height:8px;border-radius:50%;background:var(--done);margin-right:6px;animation:npPulse 1.2s infinite;flex:none}
   @keyframes npPulse{50%{opacity:.25}}
-  #npT{font-size:13px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-right:6px;min-width:0}
-  #np button{border:0;background:none;color:var(--gold2);width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:15px;flex:none}
-  #np button:hover{background:var(--panel2)}
+  #npT{font-size:14px;line-height:1.3;color:var(--text);overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;margin-right:6px;min-width:0}
+  #np button{border:1px solid var(--line);background:var(--panel2);color:var(--gold2);width:54px;height:54px;border-radius:50%;cursor:pointer;font-size:22px;flex:none;touch-action:manipulation}
+  #np button[data-np="stop"]{width:42px;height:42px;font-size:17px;border:0;background:none;margin-left:2px}
+  #np button:hover{border-color:var(--gold)}
+  #np button:active{background:var(--gold);color:#1b140a}
+  @media (max-width:420px){ #np{width:calc(100vw - 16px);padding-left:14px} #np .npd{display:none} #npT{flex:1;font-size:13px} #np button{width:52px;height:52px} #np button[data-np="stop"]{width:36px} }
+  @media (max-width:360px){ #np{flex-wrap:wrap;justify-content:center;border-radius:24px;padding:8px} #npT{flex:0 0 100%;text-align:center;margin:0 0 4px} }
   @media (max-width:520px){ .grid{grid-template-columns:repeat(2,1fr);gap:10px} }
   .card{display:block;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;text-decoration:none;color:var(--text);transition:transform .15s,border-color .15s,box-shadow .15s}
   .card:hover,.card:focus-visible{transform:translateY(-3px);border-color:var(--gold);box-shadow:0 10px 26px var(--shadow);outline:none}
@@ -838,7 +842,7 @@
       <textarea class="vnote ${note ? 'open' : ''}" placeholder="Write a note — it is saved in this browser">${esc(note)}</textarea></div>`;
   };
   // ---------- audio: Arabic recitation and English reading ----------
-  // chain: set when audio is started from the ☰ Verses list (mode 'seq': verse after verse, on into the next surah)
+  // chain: set when audio is started from the ☰ Verses list (mode 'seq': verse after verse to the end of the surah)
   // or from Bookmarks (mode 'bm': bookmark after bookmark). One <audio> element is reused for every verse, so iOS and
   // Android keep playing with the screen locked; the lock screen gets the verse name and ⏮ ⏯ ⏭ controls.
   let audio = null, playing = null, chain = null, player = null, playTok = 0, sessPaused = false, nowK = null;
@@ -938,7 +942,7 @@
     stopAll();
     if (!ch || !p || !p.k) return;
     const [sid, n] = p.k.split(':').map(Number), nx = nextFor(ch, sid, n, 1);
-    if (nx) playVerse(nx[0], nx[1], ch);
+    if (nx && nx[0] === sid) playVerse(nx[0], nx[1], ch);      // autoplay ends with the surah; ⏭ can still go on
   }
   // ---------- tafsir data (tafsir9.js: kept out of the public repository; the site works without it)
   const TF = window.TAFSIR || {};
@@ -968,7 +972,7 @@
     if (!sg) { note(card, 'There is no tafsir audio for this verse yet.'); return; }
     playFile(card, b, 'tf', sg.f, () => note(card, 'The tafsir audio could not load here.'), sg);
   }
-  // the next / previous verse: on through the surah, then into the next surah that is in the app
+  // the next / previous verse: through the surah, then the next surah that is in the app (only ⏮ ⏭ cross over, see finishClip)
   const surahIds = () => SURAHS.map(q => q.id).sort((a, b) => a - b);
   function nextVerse(sid, n, d){
     const x = SURAHS.find(q => q.id === sid); if (x && x.V[n + d]) return [sid, n + d];
@@ -1201,7 +1205,7 @@
     const card = b.closest('.row'), [sid, n] = card.dataset.k.split(':').map(Number), v = verseOf(sid, n), a = b.dataset.a;
     if (a === 'bm') return toggleBm(card.dataset.k);
     if (playing && playing.card === card && playing.kind === a) { stopAll(); return; }
-    stopAll(); chain = { kind: a, mode: 'seq' };      // started from the list: keep going verse after verse, surah after surah
+    stopAll(); chain = { kind: a, mode: 'seq' };      // started from the list: keep going verse after verse, to the end of the surah
     if (a === 'play') playArabic(card, b, sid, n); else readEnglish(card, b, sid, n, v);
   });
   // the verse cards' buttons — in the poster popup and in the Bookmarks tab
@@ -2340,7 +2344,7 @@
         <div><b>1 · Read the picture</b>Hover or tap any panel of a poster to see the verses it shows. Click to pin them.</div>
         <div><b>2 · Go word by word</b>Tap an Arabic word for its meaning, root, grammar and why that word was chosen.</div>
         <div><b>3 · Take the tour</b>▶ Tour walks you through a poster panel by panel. Switch on Self-test to recall the verses first.</div>
-        <div><b>4 · Listen anywhere</b>Start a reading from the ☰ Verses list: it carries on verse by verse, even with the screen locked.</div></div></details>
+        <div><b>4 · Listen anywhere</b>Start a reading from the ☰ Verses list: it carries on verse by verse to the end of the surah, even with the screen locked.</div></div></details>
       <p class="hfoot">Arabic text: Uthmani script (QuranEnc). English: <span class="transName">${esc(transName())}</span>. Urdu: Maududi (Tafhim-ul-Quran); transliteration: Tanzil. Word meanings: quran.com; roots: Quranic Arabic Corpus; lexicon summaries after Lane.<br>
         The posters are memory aids. Where one differs from the Qur'an's wording, the popup shows the verse itself and Fact-check says so.</p>`;
     const q = $('#q'), grid = $('#grid'), results = $('#results'), stops = $('#stops'), jpath = $('#jpath');
