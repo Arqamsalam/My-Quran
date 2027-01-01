@@ -568,7 +568,9 @@
   .bpp:hover,.bpp.on{background:var(--gold);color:#1b140a}
   .tfp{border:1px solid var(--gold);background:none;color:var(--gold2);border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap}
   .tfp:hover,.tfp.on{background:var(--gold);color:#1b140a}
-  .tfintro{margin:8px 12px 12px;padding:10px 14px;border:1px solid var(--line);border-radius:14px;color:var(--soft)} .tfintro summary{cursor:pointer;color:var(--gold2);font-weight:600;font-size:14px} .tfintro h4{margin:12px 0 4px;font-size:calc(14px * var(--fs,1));color:var(--text)} .tfintro p{font-size:calc(14.5px * var(--fs,1));line-height:1.7;margin:0 0 9px}
+  .tfintro{margin:6px 0 0;color:var(--soft)}
+  .tfx .tfcap,.tfv .tfref{flex-wrap:wrap} .tfaud{display:inline-flex;align-items:center;gap:8px;margin-left:auto;white-space:nowrap;text-transform:none;letter-spacing:0}
+  .tfaud .tfp{padding:8px 16px;font-size:13.5px} .tfaud .speedSeg button{padding:7px 9px;font-size:12px} .tfintro summary{cursor:pointer;color:var(--gold2);font-weight:600;font-size:14px} .tfintro h4{margin:12px 0 4px;font-size:calc(14px * var(--fs,1));color:var(--text)} .tfintro p{font-size:calc(14.5px * var(--fs,1));line-height:1.7;margin:0 0 9px}
   .tflink{display:inline-block;font-size:12px;color:var(--gold2)}
   .tfsrc{margin:6px 14px 0;font-size:11.5px;color:var(--muted);line-height:1.45}
   #bmarks .bmintro,#bmarks .bmempty{margin:12px 16px 4px;font-size:13px;color:var(--muted);line-height:1.5}
@@ -953,6 +955,8 @@
   }
   // ---------- tafsir data (tafsir1.js; tafsir9.js is kept out of the public repository; the site works without either)
   const TF = window.TAFSIR || {};
+  // inside the claude.ai Artifact audio plays from the Artifact's asset store (see bpFile), listed as t.blob
+  if (!/github\.io$|^localhost$|^127\./.test(location.hostname)) Object.values(TF).forEach(t => { if (t.blob) t.files = t.blob; });
   const hasTf = sid => !!(TF[sid] && TF[sid].v);
   const tfSeg = (sid, n) => { const t = TF[sid], g = t && t.seg && t.seg[n]; return g ? { f: t.files[g[0]], s: g[1], e: g[2] } : null; };
   function nextFor(ch, sid, n, d){
@@ -970,13 +974,15 @@
     if (card && ch.mode === 'pop' && !card.querySelector('.tfx')) toggleTf(card);
     const b = card && card.querySelector('[data-a="tf"]');
     if (playing) setBtn(playing.b, false, 'tf');
-    nowK = k; playing = { card, b, kind: 'tf', k }; audio.__end = sg.e; audio.__start = sg.s; setBtn(b, true, 'tf'); mediaMeta(k, 'tf');
+    nowK = k; openIntro(card); playing = { card, b, kind: 'tf', k }; audio.__end = sg.e; audio.__start = sg.s; setBtn(b, true, 'tf'); mediaMeta(k, 'tf');
     if (card && !document.hidden) card.scrollIntoView({ block: 'center', behavior: 'smooth' });
     if (!card && (ch.mode === 'seq' || ch.mode === 'tf') && !document.hidden) followVerse(sid, n);
   }
+  const openIntro = card => { const d = card && card.querySelector('details.tfintro'); if (d) d.open = true; };
   function playTafsir(card, b, sid, n){
     nowK = `${sid}:${n}`; const sg = tfSeg(sid, n);
     if (!sg) { note(card, 'There is no tafsir audio for this verse yet.'); return; }
+    openIntro(card);
     playFile(card, b, 'tf', sg.f, () => note(card, 'The tafsir audio could not load here.'), sg);
   }
   // the next / previous verse: through the surah, then the next surah that is in the app (only ⏮ ⏭ cross over, see finishClip)
@@ -1027,7 +1033,7 @@
     const el = document.getElementById('np'); if (!el) return;
     const show = !!(playing && (playing.bp || playing.k && (chain || document.body.classList.contains('home')))); el.hidden = !show; if (!show) return;
     if (playing.bp) { const g = BP[playing.bp.sid].s[playing.bp.i]; $('#npT').textContent = `${nameOf(playing.bp.sid)} · Big Picture · ${g[1]}`; el.querySelector('[data-np="tog"]').textContent = sessPaused ? '▶' : '⏸'; return; }
-    $('#npT').textContent = `${nameOf(+playing.k.split(':')[0])} ${playing.k} · ${playing.kind === 'play' ? 'Arabic' : playing.kind === 'tf' ? 'Tafsir' : 'English'}`;
+    $('#npT').textContent = `${nameOf(+playing.k.split(':')[0])} ${tfName(playing.k)} · ${playing.kind === 'play' ? 'Arabic' : playing.kind === 'tf' ? 'Tafsir' : 'English'}`;
     el.querySelector('[data-np="tog"]').textContent = sessPaused ? '▶' : '⏸';
   }
   function npToggle(){
@@ -1042,7 +1048,7 @@
     if (!('mediaSession' in navigator) || !k) return;
     const [sid, n] = k.split(':').map(Number);
     try {
-      navigator.mediaSession.metadata = new MediaMetadata({ title: `${nameOf(sid)} ${k}`, artist: kind === 'play' ? 'Recitation · Mishary Alafasy' : kind === 'tf' ? 'Tafsir · Maududi, Tafhim al-Qur\'an' : 'English · ' + transName(),
+      navigator.mediaSession.metadata = new MediaMetadata({ title: `${nameOf(sid)} ${tfName(k)}`, artist: kind === 'play' ? 'Recitation · Mishary Alafasy' : kind === 'tf' ? 'Tafsir · Maududi, Tafhim al-Qur\'an' : 'English · ' + transName(),
         album: "Qur'an Memory Stories", artwork: [{ src: new URL('icons/icon-512.png', location.href).href, sizes: '512x512', type: 'image/png' }] });
       navigator.mediaSession.playbackState = 'playing';
     } catch (_) {}
@@ -1069,7 +1075,7 @@
     if (kind === 'en' && card) { const en = card.querySelector('.en'); en && en.classList.add('speaking'); }
     a.onended = () => { if (tok === playTok && audio === a) finishClip(); };
     // a pause the person makes (or the system makes) mid-verse stops; the lock-screen pause only pauses (sessPaused)
-    a.onpause = () => { if (tok === playTok && audio === a && !a.ended && !sessPaused && a.currentTime > 0) stopAll(); };
+    a.onpause = () => { if (tok === playTok && audio === a && a.paused && !a.ended && !sessPaused && a.currentTime > 0) stopAll(); };
     let failed = false; const fail = () => { if (failed || tok !== playTok || audio !== a) return; failed = true; const ch = chain; stopAll(); chain = ch; onFail(); if (!playing) chain = null; };
     const start = src => {
       if (tok !== playTok || audio !== a) return;
@@ -1192,7 +1198,9 @@
     return `<p class="tft">${esc(t.t)}</p>` + (t.n.length ? t.n.map(([m, x]) => `<p class="tfn"><sup>${m}</sup>${esc(x)}</p>`).join('')
       : `<p class="tfnone">Maududi adds no separate note on this verse${t.near ? ` — see the note on ${sid}:${t.near}` : ''}.</p>`);
   }
-  const tfPlayBtn = (sid, n) => tfSeg(sid, n) ? `<button class="tfp" data-a="tf" data-lbl="▶ Listen">▶ Listen</button>` : '';
+  const tfSpeeds = () => `<span class="seg speedSeg mini" title="Reading speed">${[1, 1.25, 1.5].map(x => `<button data-s="${x}" class="${x === speed() ? 'on' : ''}">${x}×</button>`).join('')}</span>`;
+  const tfPlayBtn = (sid, n) => tfSeg(sid, n) ? `<span class="tfaud"><button class="tfp" data-a="tf" data-lbl="▶ Listen">▶ Listen</button>${tfSpeeds()}</span>` : '';
+  const tfName = k => /:0$/.test(k) ? 'Introduction' : k;
   // the tafsir is shown under every verse that has one, unless switched off in Settings; the book button hides or shows it for one verse
   const tfShown = () => st.tafsir !== false;
   const tfLink = sid => TF[sid].url ? `<a class="tflink" href="${TF[sid].url}" target="_blank" rel="noopener">Source: englishtafsir.com ↗</a>` : '';
@@ -1263,7 +1271,7 @@
     for (let n = cur.range[0]; n <= end; n++) if (TF[S.id].v[n]) ns.push(n);
     const keepK = playing && playing.kind === 'tf' ? playing.k : null;
     box.innerHTML = `<div class="tfhead"><small>Tafhim al-Qur'an · Sayyid Abul A'la Maududi<br>${esc(TF[S.id].src || '')}</small>${tfLink(S.id)}${ns.length && tfSeg(S.id, ns[0]) ? `<button class="tfp" data-all="${ns[0]}">▶ Listen from ${S.id}:${ns[0]}</button>` : ''}</div>`
-      + (TF[S.id].intro && P.indexOf(cur) === 0 ? `<details class="tfintro"><summary>Introduction to the surah</summary>${TF[S.id].intro.map(([h, ps]) => `<h4>${esc(h)}</h4>` + ps.map(x => `<p>${esc(x)}</p>`).join('')).join('')}</details>` : '')
+      + (TF[S.id].intro && P.indexOf(cur) === 0 ? `<div class="tfv" data-k="${S.id}:0"><div class="tfref"><b>Introduction</b>${tfPlayBtn(S.id, 0)}</div><details class="tfintro"><summary>Name, period and theme</summary>${TF[S.id].intro.map(([h, ps]) => `<h4>${esc(h)}</h4>` + ps.map(x => `<p class="tfn">${esc(x)}</p>`).join('')).join('')}</details></div>` : '')
       + ns.map(n => `<div class="tfv" data-k="${S.id}:${n}"><div class="tfref"><b>${S.id}:${n}</b>${tfPlayBtn(S.id, n)}</div>${tfBody(S.id, n)}</div>`).join('')
       + `<p class="tfsrc">${!TF[S.id].files.length ? 'The recording for this surah is not ready yet.</p>' : `${TF[S.id].voice ? 'Audio: ' + esc(TF[S.id].voice) + '. ' : ''}Reading carries on to the end of the surah, also with the screen locked. Speed follows the 1× / 1.25× / 1.5× setting.</p>`}`;
     if (keepK) syncPlaying();
@@ -2499,7 +2507,7 @@
           <button class="vb ${st.bm[`${S.id}:${n}`] ? 'on' : ''}" data-a="bm" title="${st.bm[`${S.id}:${n}`] ? 'Remove bookmark' : 'Bookmark this verse'}" aria-label="Bookmark">${svg('bm')}</button>${tfBtn(S.id, n)}</div>
         <div class="ar">${arWords(S.id, n, V[n])}</div><div class="tr full">${esc(V[n].tr)}</div><div class="en">${enText(V[n].en)}</div>${tfShown() ? tfPanel(S.id, n) : ''}<div class="ur full">${esc(V[n].ur)}</div>`;
       row.onclick = e => {
-        if (e && e.target.closest && e.target.closest('.vb')) return;      // the audio buttons do not open the row
+        if (e && e.target.closest && e.target.closest('.vb, .speedSeg, .tfaud')) return;      // the audio buttons do not open the row
         const was = row.classList.contains('sel');
         list.querySelectorAll('.row.sel').forEach(r => r.classList.remove('sel'));
         stage.querySelectorAll('.spot.lit').forEach(s => s.classList.remove('lit'));
