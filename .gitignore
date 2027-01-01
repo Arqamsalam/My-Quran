@@ -1,5 +1,5 @@
 clearquran.js
-tafsir9.js
+tafsir[0-9]*.js
 tafsir/
 
 # Big Picture build stamps
@@ -8,4 +8,4 @@ __pycache__/
 bpmp4/
 
 # word times of the private tafsir reading
-sync/tf.js
+sync/tf*.js

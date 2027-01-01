@@ -45297,3 +45297,196 @@ window.PARTS_BY_SURAH = Object.assign(window.PARTS_BY_SURAH || {}, {
  }
 });
 }
+
+/* ---- Surah 1 ---- */
+{
+// Al-Fatihah: a plain text page made for the app (no illustrated poster yet).
+window.PARTS_BY_SURAH = Object.assign(window.PARTS_BY_SURAH || {}, {
+ "1": {
+  "info": {
+   "name": "Al-Fatihah",
+   "arName": "الفاتحة",
+   "total": 7
+  },
+  "parts": [
+   {
+    "id": 1,
+    "title": "The Opening",
+    "range": [
+     1,
+     7
+    ],
+    "img": "images/s1.webp",
+    "w": 941,
+    "h": 1284,
+    "spots": [
+     {
+      "label": "Title: Al-Fatihah — The Opening",
+      "box": [
+       40,
+       34,
+       901,
+       210
+      ],
+      "key": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7
+      ]
+     },
+     {
+      "label": "Praise: who Allah is",
+      "box": [
+       40,
+       226,
+       901,
+       640
+      ],
+      "key": [
+       1,
+       2,
+       3,
+       4
+      ],
+      "note": "Four verses about Allah before a single request is made."
+     },
+     {
+      "label": "The turning point: You alone",
+      "box": [
+       40,
+       656,
+       901,
+       809
+      ],
+      "key": [
+       5
+      ],
+      "note": "From speaking about Allah to speaking to Him."
+     },
+     {
+      "label": "The request: guide us",
+      "box": [
+       40,
+       825,
+       901,
+       1140
+      ],
+      "key": [
+       6,
+       7
+      ],
+      "note": "The one thing asked for: guidance, and what that path looks like."
+     },
+     {
+      "label": "Verse 1",
+      "box": [
+       56,
+       284,
+       885,
+       363
+      ],
+      "key": [
+       1
+      ]
+     },
+     {
+      "label": "Verse 2",
+      "box": [
+       56,
+       371,
+       885,
+       450
+      ],
+      "key": [
+       2
+      ]
+     },
+     {
+      "label": "Verse 3",
+      "box": [
+       56,
+       458,
+       885,
+       537
+      ],
+      "key": [
+       3
+      ]
+     },
+     {
+      "label": "Verse 4",
+      "box": [
+       56,
+       545,
+       885,
+       624
+      ],
+      "key": [
+       4
+      ]
+     },
+     {
+      "label": "Verse 5",
+      "box": [
+       56,
+       714,
+       885,
+       793
+      ],
+      "key": [
+       5
+      ]
+     },
+     {
+      "label": "Verse 6",
+      "box": [
+       56,
+       883,
+       885,
+       962
+      ],
+      "key": [
+       6
+      ]
+     },
+     {
+      "label": "Verse 7",
+      "box": [
+       56,
+       970,
+       885,
+       1124
+      ],
+      "key": [
+       7
+      ]
+     },
+     {
+      "label": "A prayer and its answer",
+      "box": [
+       40,
+       1158,
+       901,
+       1249
+      ],
+      "key": [
+       1,
+       2,
+       3,
+       4,
+       5,
+       6,
+       7
+      ],
+      "note": "Maududi, Tafhim al-Qur'an: the surah is the servant's prayer for guidance, and the Qur'an is the answer to it."
+     }
+    ]
+   }
+  ]
+ }
+});
+}

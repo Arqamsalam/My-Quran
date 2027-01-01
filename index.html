@@ -568,6 +568,7 @@
   .bpp:hover,.bpp.on{background:var(--gold);color:#1b140a}
   .tfp{border:1px solid var(--gold);background:none;color:var(--gold2);border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap}
   .tfp:hover,.tfp.on{background:var(--gold);color:#1b140a}
+  .tfintro{margin:8px 12px 12px;padding:10px 14px;border:1px solid var(--line);border-radius:14px;color:var(--soft)} .tfintro summary{cursor:pointer;color:var(--gold2);font-weight:600;font-size:14px} .tfintro h4{margin:12px 0 4px;font-size:calc(14px * var(--fs,1));color:var(--text)} .tfintro p{font-size:calc(14.5px * var(--fs,1));line-height:1.7;margin:0 0 9px}
   .tfsrc{margin:6px 14px 0;font-size:11.5px;color:var(--muted);line-height:1.45}
   #bmarks .bmintro,#bmarks .bmempty{margin:12px 16px 4px;font-size:13px;color:var(--muted);line-height:1.5}
   #bmarks .bmempty{margin-top:22px}
@@ -684,6 +685,7 @@
 <script src="factcheck.js"></script>
 <script src="meta.js"></script>
 <script src="clearquran.js"></script>
+<script src="tafsir1.js"></script>
 <script src="tafsir9.js"></script>
 <script src="bigpic.js"></script>
 <script src="bigpic-blobs.js"></script>
@@ -786,7 +788,7 @@
   });
 
   // ---------- surah + tabs ----------
-  $('#surahs').innerHTML = '<option value="">Choose a surah…</option>' + SURAHS.map(x => `<option value="${x.id}">${x.id} · ${x.name} · ${x.arName}</option>`).join('');
+  $('#surahs').innerHTML = '<option value="">Choose a surah…</option>' + [...SURAHS].sort((a, b) => a.id - b.id).map(x => `<option value="${x.id}">${x.id} · ${x.name} · ${x.arName}</option>`).join('');
   $('#surahs').onchange = e => { const x = SURAHS.find(x => x.id === +e.target.value); location.hash = x ? x.hash(1) : 'home'; e.target.blur(); };
   function setSurah(x){
     S = x; V = x.V; P = x.P;
@@ -944,7 +946,7 @@
     const [sid, n] = p.k.split(':').map(Number), nx = nextFor(ch, sid, n, 1);
     if (nx && nx[0] === sid) playVerse(nx[0], nx[1], ch);      // autoplay ends with the surah; ⏭ can still go on
   }
-  // ---------- tafsir data (tafsir9.js: kept out of the public repository; the site works without it)
+  // ---------- tafsir data (tafsir1.js, tafsir9.js: kept out of the public repository; the site works without it)
   const TF = window.TAFSIR || {};
   const hasTf = sid => !!(TF[sid] && TF[sid].v);
   const tfSeg = (sid, n) => { const t = TF[sid], g = t && t.seg && t.seg[n]; return g ? { f: t.files[g[0]], s: g[1], e: g[2] } : null; };
@@ -1252,8 +1254,9 @@
     for (let n = cur.range[0]; n <= end; n++) if (TF[S.id].v[n]) ns.push(n);
     const keepK = playing && playing.kind === 'tf' ? playing.k : null;
     box.innerHTML = `<div class="tfhead"><small>Tafhim al-Qur'an · Sayyid Abul A'la Maududi<br>${esc(TF[S.id].src || '')}</small>${ns.length && tfSeg(S.id, ns[0]) ? `<button class="tfp" data-all="${ns[0]}">▶ Listen from ${S.id}:${ns[0]}</button>` : ''}</div>`
+      + (TF[S.id].intro && P.indexOf(cur) === 0 ? `<details class="tfintro"><summary>Introduction to the surah</summary>${TF[S.id].intro.map(([h, ps]) => `<h4>${esc(h)}</h4>` + ps.map(x => `<p>${esc(x)}</p>`).join('')).join('')}</details>` : '')
       + ns.map(n => `<div class="tfv" data-k="${S.id}:${n}"><div class="tfref"><b>${S.id}:${n}</b>${tfPlayBtn(S.id, n)}</div>${tfBody(S.id, n)}</div>`).join('')
-      + `<p class="tfsrc">${TF[S.id].voice ? 'Audio: ' + esc(TF[S.id].voice) + '. ' : ''}Reading carries on to the end of the surah, also with the screen locked. Speed follows the 1× / 1.25× / 1.5× setting.</p>`;
+      + `<p class="tfsrc">${!TF[S.id].files.length ? 'The recording for this surah is not ready yet.</p>' : `${TF[S.id].voice ? 'Audio: ' + esc(TF[S.id].voice) + '. ' : ''}Reading carries on to the end of the surah, also with the screen locked. Speed follows the 1× / 1.25× / 1.5× setting.</p>`}`;
     if (keepK) syncPlaying();
   }
   $('#tafsir').addEventListener('click', e => {
@@ -2288,7 +2291,7 @@
     const s = surahStats(x);
     return `<div class="chamber" data-id="${id}">${head}
       <div class="cha"><a class="btn gold" href="#${x.hash(s.nx.id)}">${s.d ? 'Continue' : 'Start'} · poster ${s.nx.id} ›</a>
-        <button class="btn" data-listen="play">▶ Listen · Arabic</button><button class="btn" data-listen="en">🔊 Listen · English</button>${hasTf(id) ? '<button class="btn" data-listen="tf">📖 Listen · Tafsir</button>' : ''}
+        <button class="btn" data-listen="play">▶ Listen · Arabic</button><button class="btn" data-listen="en">🔊 Listen · English</button>${hasTf(id) && TF[id].files.length ? '<button class="btn" data-listen="tf">📖 Listen · Tafsir</button>' : ''}
         <a class="btn" href="#${x.hash(x.P[0].id)}" data-tour>🧭 Guided tour</a>${bpBtns}${offBtn(x)}</div>${bpBox}<div class="chread" hidden></div>
       <div class="chs">${x.P.map(p => `<a class="pp ${isDone(x, p) ? 'done' : ''}" href="#${x.hash(p.id)}"><img loading="lazy" src="${thumb(p)}" alt=""><span class="pn">${p.id}</span><span class="pr">Verses ${p.range[0]}–${p.range[1]}</span><span class="pt">${esc(p.title)}</span></a>`).join('')}</div>
       <div class="chm"><div><b>★ Bookmarks · ${s.bm.length}</b>${s.bm.length ? s.bm.slice(0, 40).map(n => `<button class="vchipx" data-n="${n}">${id}:${n}</button>`).join('') : '<span class="none">None yet — tap the bookmark on any verse to keep it here.</span>'}</div>

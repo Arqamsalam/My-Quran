@@ -1,11 +1,11 @@
 // Read-along: the word being spoken is lit up in the text, in step with the audio.
 // Word times (built by tools/build_sync.js) are loaded the first time that kind of audio plays:
-//   sync/ar.js, en.js  { "surah:verse": times }      sync/bp.js  { "surah:section": times }      sync/tf.js  { "surah:verse": times }
+//   sync/ar.js, en.js  { "surah:verse": times }      sync/bp.js  { "surah:section": times }      sync/tf.js (surah 9), tf<surah>.js  { "surah:verse": times }
 // A times string has two base-36 digits per word: the gap to the previous word's start, in 1/50 s.
 window.initFollow = ({ now, audio, saheeh }) => {
   const FILE = { play: 'ar', en: 'en', bp: 'bp', tf: 'tf' }, S = window.SYNC = window.SYNC || {}, asked = {}, memo = {};
   const load = k => { if (S[k] || asked[k]) return; asked[k] = 1; const s = document.createElement('script'); s.src = `sync/${k}.js`; s.onerror = () => { s.remove(); setTimeout(() => { asked[k] = 0; }, 5000); }; document.head.appendChild(s); };
-  const times = (kind, id) => { const k = FILE[kind], key = k + id; if (memo[key]) return memo[key]; if (!S[k]) { load(k); return null; }
+  const times = (kind, id) => { const k = kind === 'tf' && !id.startsWith('9:') ? 'tf' + id.split(':')[0] : FILE[kind], key = k + id; if (memo[key]) return memo[key]; if (!S[k]) { load(k); return null; }
     const t = S[k][id]; if (!t) return null; const out = []; let at = 0; for (let i = 0; i < t.length; i += 2) out.push((at += parseInt(t.substr(i, 2), 36)) / 50); return memo[key] = out; };
   // the words of an element as spans (made once, left in place: they change nothing about how the text looks)
   function spans(el){

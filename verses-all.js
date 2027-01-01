@@ -37775,3 +37775,54 @@ window.VERSES_BY_SURAH = Object.assign(window.VERSES_BY_SURAH || {}, {
  }
 });
 }
+
+/* ---- Surah 1 ---- */
+{
+// Surah 1. Source: quran-json@3.1.2 (Uthmani text from QuranEnc; English: Sahih International; transliteration: Tanzil)
+window.VERSES_BY_SURAH = Object.assign(window.VERSES_BY_SURAH || {}, {
+ "1": {
+  "1": {
+   "ar": "بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ",
+   "en": "In the name of Allah, the Entirely Merciful, the Especially Merciful",
+   "ur": "اللہ کے نام سے جو رحمان و رحیم ہے",
+   "tr": "Bismi Allahi alrrahmani alrraheemi"
+  },
+  "2": {
+   "ar": "ٱلۡحَمۡدُ لِلَّهِ رَبِّ ٱلۡعَٰلَمِينَ",
+   "en": "[All] praise is [due] to Allah, Lord of the worlds",
+   "ur": "تعریف اللہ ہی کے لیے ہے جو تمام کائنات کا رب ہے",
+   "tr": "Alhamdu lillahi rabbi alAAalameena"
+  },
+  "3": {
+   "ar": "ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ",
+   "en": "The Entirely Merciful, the Especially Merciful",
+   "ur": "رحمان اور رحیم ہے",
+   "tr": "Alrrahmani alrraheemi"
+  },
+  "4": {
+   "ar": "مَٰلِكِ يَوۡمِ ٱلدِّينِ",
+   "en": "Sovereign of the Day of Recompense",
+   "ur": "روز جزا کا مالک ہے",
+   "tr": "Maliki yawmi alddeeni"
+  },
+  "5": {
+   "ar": "إِيَّاكَ نَعۡبُدُ وَإِيَّاكَ نَسۡتَعِينُ",
+   "en": "It is You we worship and You we ask for help",
+   "ur": "ہم تیری ہی عبادت کرتے ہیں اور تجھی سے مدد مانگتے ہیں",
+   "tr": "Iyyaka naAAbudu waiyyaka nastaAAeenu"
+  },
+  "6": {
+   "ar": "ٱهۡدِنَا ٱلصِّرَٰطَ ٱلۡمُسۡتَقِيمَ",
+   "en": "Guide us to the straight path",
+   "ur": "ہمیں سیدھا راستہ دکھا",
+   "tr": "Ihdina alssirata almustaqeema"
+  },
+  "7": {
+   "ar": "صِرَٰطَ ٱلَّذِينَ أَنۡعَمۡتَ عَلَيۡهِمۡ غَيۡرِ ٱلۡمَغۡضُوبِ عَلَيۡهِمۡ وَلَا ٱلضَّآلِّينَ",
+   "en": "The path of those upon whom You have bestowed favor, not of those who have evoked [Your] anger or of those who are astray",
+   "ur": "اُن لوگوں کا راستہ جن پر تو نے انعام فرمایا، جو معتوب نہیں ہوئے، جو بھٹکے ہوئے نہیں ہیں",
+   "tr": "Sirata allatheena anAAamta AAalayhim ghayri almaghdoobi AAalayhim wala alddalleena"
+  }
+ }
+});
+}
