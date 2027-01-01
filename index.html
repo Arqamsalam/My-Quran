@@ -631,6 +631,7 @@
   <div class="rowc" id="transRow"><span>English</span>
     <div class="seg" id="transMode"><button data-v="clear">The Clear Quran</button><button data-v="saheeh">Saheeh Intl.</button></div></div>
   <div class="rowc"><label><input type="checkbox" id="optTr"> Transliteration</label></div>
+  <div class="rowc" id="tfRow" hidden><label><input type="checkbox" id="optTf" checked> Show the tafsir under each verse</label></div>
   <div class="rowc"><label><input type="checkbox" id="optShow"> Show hotspot outlines</label></div>
   <div class="rowc"><label><input type="checkbox" id="optLabels" checked> Show my own text on the pictures</label></div>
   <div class="rowc"><span>Text size</span><span class="fsz" role="group" aria-label="Text size"><button data-fz="-1" title="Smaller text" aria-label="Smaller text">A−</button><b class="fszv">100%</b><button data-fz="1" title="Larger text" aria-label="Larger text">A+</button></span></div>
@@ -734,6 +735,9 @@
     $('#optTr').checked = !!st.tr; $('#optShow').checked = !!st.show; $('#optSize').value = st.size || 24;
   }
   $('#lang').onclick = e => { if (e.target.dataset.v) { st.lang = e.target.dataset.v; save(); applySettings(); } };
+  $('#tfRow').hidden = !window.TAFSIR; $('#optTf').checked = st.tafsir !== false;
+  $('#optTf').onchange = e => { st.tafsir = e.target.checked; save();
+    document.querySelectorAll('#list .row, #pop .verse, #bmarks .verse').forEach(c => { if (!!c.querySelector('.tfx') !== st.tafsir && c.querySelector('[data-a="tfx"]')) toggleTf(c); }); };
   $('#optTr').onchange = e => { st.tr = e.target.checked; save(); applySettings(); };
   // ---- day / night
   const lightQ = window.matchMedia ? matchMedia('(prefers-color-scheme: light)') : null;
@@ -840,7 +844,7 @@
           <button class="vb" data-a="more" title="More" aria-label="More">${svg('more')}</button></div></div>
       <div class="vmenu"><a href="https://quran.com/${sid}/${n}" target="_blank" rel="noopener">Open on quran.com ↗</a><a href="https://quran.com/${k}/tafsirs" target="_blank" rel="noopener">Read the tafsir on quran.com ↗</a></div>
       <div class="ar">${arWords(sid, n, v)} <span class="vno" title="${nameOf(sid)} ${k}">${toArabicNum(n)}</span></div>
-      <div class="tr">${esc(v.tr)}</div><div class="en" data-n="${k}">${enText(v.en)}</div><div class="ur" data-n="${k}">${esc(v.ur)}</div>
+      <div class="tr">${esc(v.tr)}</div><div class="en" data-n="${k}">${enText(v.en)}</div>${tfShown() ? tfPanel(sid, n) : ''}<div class="ur" data-n="${k}">${esc(v.ur)}</div>
       <textarea class="vnote ${note ? 'open' : ''}" placeholder="Write a note — it is saved in this browser">${esc(note)}</textarea></div>`;
   };
   // ---------- audio: Arabic recitation and English reading ----------
@@ -1181,19 +1185,22 @@
   const copyText = t => navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject();
   // tafsir panel for one verse (inside a popup card, a Verses-list row or a Bookmarks card)
   const TFI = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5C6.5 4 9.5 4 12 6c2.5-2 5.5-2 8-.5V19c-2.5-1.5-5.5-1.5-8 .5-2.5-2-5.5-2-8-.5z"/><path d="M12 6v13.5"/></svg>';
-  const tfBtn = (sid, n) => hasTf(sid) && TF[sid].v[n] ? `<button class="vb" data-a="tfx" title="Tafsir — Maududi's commentary on this verse" aria-label="Tafsir">${TFI}</button>` : '';
+  const tfBtn = (sid, n) => hasTf(sid) && TF[sid].v[n] ? `<button class="vb${tfShown() ? ' on' : ''}" data-a="tfx" title="Tafsir — Maududi's commentary on this verse" aria-label="Tafsir">${TFI}</button>` : '';
   function tfBody(sid, n){
     const t = TF[sid].v[n]; if (!t) return '';
     return `<p class="tft">${esc(t.t)}</p>` + (t.n.length ? t.n.map(([m, x]) => `<p class="tfn"><sup>${m}</sup>${esc(x)}</p>`).join('')
       : `<p class="tfnone">Maududi adds no separate note on this verse${t.near ? ` — see the note on ${sid}:${t.near}` : ''}.</p>`);
   }
   const tfPlayBtn = (sid, n) => tfSeg(sid, n) ? `<button class="tfp" data-a="tf" data-lbl="▶ Listen">▶ Listen</button>` : '';
+  // the tafsir is shown under every verse that has one, unless switched off in Settings; the book button hides or shows it for one verse
+  const tfShown = () => st.tafsir !== false;
+  const tfPanel = (sid, n) => hasTf(sid) && TF[sid].v[n] ? `<div class="tfx"><div class="tfcap"><span>Tafsir · Maududi</span>${tfPlayBtn(sid, n)}</div>${tfBody(sid, n)}</div>` : '';
   function toggleTf(card){
     const old = card.querySelector('.tfx'); const b = card.querySelector('[data-a="tfx"]');
     if (old) { if (playing && playing.b && old.contains(playing.b)) stopAll(); old.remove(); b && b.classList.remove('on'); return; }
     const [sid, n] = card.dataset.k.split(':').map(Number);
     const host = card.querySelector('.en') || card;
-    host.insertAdjacentHTML('afterend', `<div class="tfx"><div class="tfcap"><span>Tafsir · Maududi</span>${tfPlayBtn(sid, n)}</div>${tfBody(sid, n)}</div>`);
+    host.insertAdjacentHTML('afterend', tfPanel(sid, n));
     b && b.classList.add('on');
   }
   // the Arabic and English audio buttons of the ☰ Verses list
@@ -2488,7 +2495,7 @@
       row.innerHTML = `<div class="rbar"><span class="vnum ${where.length ? '' : 'more'}">${S.id}:${n}</span>
           ${audioBtns}
           <button class="vb ${st.bm[`${S.id}:${n}`] ? 'on' : ''}" data-a="bm" title="${st.bm[`${S.id}:${n}`] ? 'Remove bookmark' : 'Bookmark this verse'}" aria-label="Bookmark">${svg('bm')}</button>${tfBtn(S.id, n)}</div>
-        <div class="ar">${arWords(S.id, n, V[n])}</div><div class="tr full">${esc(V[n].tr)}</div><div class="en">${enText(V[n].en)}</div><div class="ur full">${esc(V[n].ur)}</div>`;
+        <div class="ar">${arWords(S.id, n, V[n])}</div><div class="tr full">${esc(V[n].tr)}</div><div class="en">${enText(V[n].en)}</div>${tfShown() ? tfPanel(S.id, n) : ''}<div class="ur full">${esc(V[n].ur)}</div>`;
       row.onclick = e => {
         if (e && e.target.closest && e.target.closest('.vb')) return;      // the audio buttons do not open the row
         const was = row.classList.contains('sel');
