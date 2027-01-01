@@ -1197,7 +1197,7 @@
   const tfBtn = (sid, n) => hasTf(sid) && TF[sid].v[n] ? `<button class="vb${tfShown() ? ' on' : ''}" data-a="tfx" title="Tafsir — Maududi's commentary on this verse" aria-label="Tafsir">${TFI}</button>` : '';
   function tfBody(sid, n){
     const t = TF[sid].v[n]; if (!t) return '';
-    return `<p class="tft">${esc(t.t)}</p>` + (t.n.length ? t.n.map(([m, x]) => `${t.n.length > 1 && TF[sid].nat && TF[sid].nat[m] && tfSeg(sid, n) ? `<div class="tfats">${tfFrom(TF[sid].nat[m], 'Note ' + m)}</div>` : ''}<p class="tfn"><sup>${m}</sup>${esc(x)}</p>`).join('')
+    return `<p class="tft">${esc(t.t)}</p>` + (t.n.length ? t.n.map(([m, x]) => `${t.n.length > 1 && TF[sid].nat && TF[sid].nat[m] && tfSeg(sid, n) ? `<div class="tfats">${tfFrom(TF[sid].nat[m], 'Note ' + m)}</div>` : ''}${tfNote(sid, n, m, x)}`).join('')
       : `<p class="tfnone">Maududi adds no separate note on this verse${t.near ? ` — see the note on ${sid}:${t.near}` : ''}.</p>`);
   }
   const tfSpeeds = () => `<span class="seg speedSeg mini" title="Reading speed">${[1, 1.25, 1.5].map(x => `<button data-s="${x}" class="${x === speed() ? 'on' : ''}">${x}×</button>`).join('')}</span>`;
@@ -1207,6 +1207,9 @@
   // the introduction, with a ▶ at each heading and where each part of a long section begins
   const tfIntro = sid => TF[sid].intro.map(([h, ps], hi) => { const at = tfSecs(sid).filter(x => x[0] === hi);
     return `<h4>${esc(h)}</h4>` + ps.map((x, i) => { const k = at.findIndex(q => q[1] === i); return (k < 0 ? '' : `<div class="tfats">${tfFrom(at[k][2], at.length > 1 ? `Part ${k + 1} of ${at.length}` : 'Listen')}</div>`) + `<p class="tfn">${esc(x)}</p>`; }).join(''); }).join('');
+  // a note; a long one recorded in parts has a ▶ where each later part begins
+  const tfNote = (sid, n, m, x) => { const pt = tfSeg(sid, n) && TF[sid].npt && TF[sid].npt[m]; if (!pt) return `<p class="tfn"><sup>${m}</sup>${esc(x)}</p>`;
+    const ps = x.split('\n'); return [[0], ...pt].map(([a, t], i, all) => (i ? `<div class="tfats">${tfFrom(t, `Note ${m} · part ${i + 1} of ${all.length}`)}</div>` : '') + `<p class="tfn">${i ? '' : `<sup>${m}</sup>`}${esc(ps.slice(a, all[i + 1] ? all[i + 1][0] : ps.length).join('\n'))}</p>`).join(''); };
   const tfName = k => /:0$/.test(k) ? 'Introduction' : k;
   // the tafsir is shown under every verse that has one, unless switched off in Settings; the book button hides or shows it for one verse
   const tfShown = () => st.tafsir !== false;

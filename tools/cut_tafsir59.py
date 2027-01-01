@@ -9,10 +9,11 @@ V = {int(k): v for k, v in d['v'].items()}; NOTE = {n: t for v in V.values() for
 # [words of the verse before it, note number]: where "note N" is spoken inside the translation
 MARKS = {1: [[22, 1]], 2: [[18, 2], [23, 3], [49, 4], [59, 5], [87, 6], [97, 7]], 3: [[15, 8]], 4: [], 5: [[20, 9], [31, 10]], 6: [[15, 11], [45, 12]], 7: [[30, 13], [42, 14], [64, 15]], 8: [[18, 16]], 9: [[23, 17], [55, 18], [73, 19]], 10: [[10, 20], [47, 21]], 11: [[1, 22]], 12: [], 13: [[12, 23], [20, 24]], 14: [[45, 25]], 15: [[19, 26]], 16: [[30, 27]], 17: [], 18: [[2, 28], [19, 29]], 19: [[17, 30]], 20: [], 21: [[24, 31]], 22: [[1, 32], [9, 33], [19, 34], [26, 35]], 23: [[13, 36], [15, 37], [19, 38], [23, 39], [25, 40], [27, 41], [32, 42], [36, 43]], 24: [[9, 44], [14, 45], [19, 46], [30, 47], [38, 48]]}
 HIST = {1: (2, 4), 2: (5, 7), 3: (8, 9), 4: (10, 12), 5: (13, 17), 6: (18, 19), 7: (20, 22)}      # paragraphs of the history in each part; 0 and 1 are not recorded
-# notes recorded in several parts: the words each part begins with, then those of the next part still to come
-NPART = {12: ['', 'The source of this explanation'], 20: ['', 'But as the conquests had not yet', 'But the people were not satisfied']}
+# notes recorded in several parts: the words each part begins with
+NPART = {12: ['', 'The source of this explanation'], 20: ['', 'But as the conquests had not yet', 'But the people were not satisfied', 'Accordingly, the real position', 'Since these properties were declared as fai with'], 21: ['', 'This does not mean that if a Muslim']}
 def npart(k, i):              # words of part i (from 1) of note k
     at = [NOTE[k].index(q) for q in NPART[k]] + [len(NOTE[k])]; return NOTE[k][at[i - 1]:at[i]].split()
+UNREAD = {24: 3}             # words at the start of a verse that are not in the recording: "(He is Allah)"
 VHEAD = {1: 'verses one to two', 3: 'verses three to four', 5: 'verse five', 6: 'verses six to ten', 11: 'verses eleven to seventeen', 18: 'verses eighteen to twenty', 21: 'verse twenty one', 22: 'verses twenty two to twenty four'}
 U = 'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(); T = 'x x twenty thirty forty fifty sixty seventy eighty ninety'.split()
 def num(n): return U[n] if n < 20 else (T[n // 10] + (' ' + U[n % 10] if n % 10 else '')) if n < 100 else num(n // 100) + ' ' + (num(n % 100) if n % 100 else 'hundred')
@@ -52,7 +53,7 @@ def parts_of(f):             # what is spoken in a recording, in order: (words, 
     m = re.fullmatch(r'verses_(\d+)_to_(\d+)', n); out = [('In the name of Allah the Compassionate the Merciful'.split(), ('b',))] if m[1] == '1' else []
     for v in range(int(m[1]), int(m[2]) + 1):
         if v in VHEAD: out.append(say(VHEAD[v]))
-        w = V[v]['t'].split(); at = 0
+        w = V[v]['t'].split(); at = UNREAD.get(v, 0)
         for k, nn in MARKS[v]:
             if k > at: out.append((w[at:k], ('v', v, at))); at = k
             out.append(say('note ' + num(nn)))
@@ -107,9 +108,9 @@ for h, (_, ps) in enumerate(I):
 at, n = write(0, pieces); assert n == sum(len(p.split()) for _, ps in I for p in ps)
 first = [(h, 0) for h in range(len(I))] + [(2, a) for k, (a, _) in HIST.items() if k > 1]      # a ▶ at each heading and where each part of the history begins
 d['sec'] = sorted([h, i, at[('h', h) if i == 0 else ('i', h, i)]] for h, i in first)
-left, partly = [], []; d['nat'] = {}
+left, partly = [], []; d['nat'] = {}; d['npt'] = {}
 for v, x in V.items():
-    tr = sorted(k for k in clip if k[:2] == ('v', v)); pieces = ([(('b',), .5)] if v == 1 else []) + [(k, .15) for k in tr[:-1]] + [(tr[-1], .6)]
+    tr = sorted(k for k in clip if k[:2] == ('v', v)); pieces = ([(('b',), .5)] if v == 1 else [(UNREAD[v], 0)] if v in UNREAD else []) + [(k, .15) for k in tr[:-1]] + [(tr[-1], .6)]
     for k, t in x['n']:
         if ('n', k) in clip: pieces += [(('m', k), 0), (('n', k), .55)]
         elif ('n', k, 1) in clip:
@@ -118,7 +119,11 @@ for v, x in V.items():
             pieces[-1] = pieces[-1][:1] + (pieces[-1][1] and .55,)
             if ('n', k, len(NPART[k])) not in clip: partly.append(k)
         else: left.append(k)
-    at, n = write(v, pieces); d.setdefault('nat', {}).update({k[1]: t for k, t in at.items() if k[0] == 'm'}); print('verse', v, 'notes read', [k for k, _ in x['n'] if k not in left], f'{seg[v][2]:.1f}s')
+    at, n = write(v, pieces)
+    for k, _ in x['n']:      # [paragraph, start] of the later parts that begin with a new paragraph: a ▶ there
+        q = [[NOTE[k][:NOTE[k].index(w)].count('\n'), at['n', k, i]] for i, w in enumerate(NPART.get(k, []), 1) if i > 1 and ('n', k, i) in at and NOTE[k][NOTE[k].index(w) - 1] == '\n']
+        if q: d['npt'][k] = q
+    d.setdefault('nat', {}).update({k[1]: t for k, t in at.items() if k[0] == 'm'}); print('verse', v, 'notes read', [k for k, _ in x['n'] if k not in left], f'{seg[v][2]:.1f}s')
 d.update(files=files, seg=seg, voice='your own recording'); d['left'] = left; d['partly'] = partly; d.pop('blob', None)
 if not left: d.pop('left')
 if not partly: d.pop('partly')
