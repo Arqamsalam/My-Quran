@@ -569,6 +569,7 @@
   .tfp{border:1px solid var(--gold);background:none;color:var(--gold2);border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap}
   .tfp:hover,.tfp.on{background:var(--gold);color:#1b140a}
   .tfintro{margin:6px 0 0;color:var(--soft)}
+  .tfn{white-space:pre-line}
   .tfx .tfcap,.tfv .tfref{flex-wrap:wrap} .tfaud{display:inline-flex;align-items:center;gap:8px;margin-left:auto;white-space:nowrap;text-transform:none;letter-spacing:0}
   .tfaud .tfp{padding:8px 16px;font-size:13.5px} .tfaud .speedSeg button{padding:7px 9px;font-size:12px} .tfintro summary{cursor:pointer;color:var(--gold2);font-weight:600;font-size:14px} .tfintro h4{margin:12px 0 4px;font-size:calc(14px * var(--fs,1));color:var(--text)} .tfintro p{font-size:calc(14.5px * var(--fs,1));line-height:1.7;margin:0 0 9px}
   .tflink{display:inline-block;font-size:12px;color:var(--gold2)}
@@ -690,6 +691,7 @@
 <script src="meta.js"></script>
 <script src="clearquran.js"></script>
 <script src="tafsir1.js"></script>
+<script src="tafsir59.js"></script>
 <script src="tafsir9.js"></script>
 <script src="bigpic.js"></script>
 <script src="bigpic-blobs.js"></script>
@@ -1271,7 +1273,7 @@
     for (let n = cur.range[0]; n <= end; n++) if (TF[S.id].v[n]) ns.push(n);
     const keepK = playing && playing.kind === 'tf' ? playing.k : null;
     box.innerHTML = `<div class="tfhead"><small>Tafhim al-Qur'an · Sayyid Abul A'la Maududi<br>${esc(TF[S.id].src || '')}</small>${tfLink(S.id)}${ns.length && tfSeg(S.id, ns[0]) ? `<button class="tfp" data-all="${ns[0]}">▶ Listen from ${S.id}:${ns[0]}</button>` : ''}</div>`
-      + (TF[S.id].intro && P.indexOf(cur) === 0 ? `<div class="tfv" data-k="${S.id}:0"><div class="tfref"><b>Introduction</b>${tfPlayBtn(S.id, 0)}</div><details class="tfintro"><summary>Name, period and theme</summary>${TF[S.id].intro.map(([h, ps]) => `<h4>${esc(h)}</h4>` + ps.map(x => `<p class="tfn">${esc(x)}</p>`).join('')).join('')}</details></div>` : '')
+      + (TF[S.id].intro && P.indexOf(cur) === 0 ? `<div class="tfv" data-k="${S.id}:0"><div class="tfref"><b>Introduction</b>${tfPlayBtn(S.id, 0)}</div><details class="tfintro"><summary>${TF[S.id].intro.length > 3 ? 'Name, period, background and theme' : 'Name, period and theme'}</summary>${TF[S.id].intro.map(([h, ps]) => `<h4>${esc(h)}</h4>` + ps.map(x => `<p class="tfn">${esc(x)}</p>`).join('')).join('')}</details></div>` : '')
       + ns.map(n => `<div class="tfv" data-k="${S.id}:${n}"><div class="tfref"><b>${S.id}:${n}</b>${tfPlayBtn(S.id, n)}</div>${tfBody(S.id, n)}</div>`).join('')
       + `<p class="tfsrc">${!TF[S.id].files.length ? 'The recording for this surah is not ready yet.</p>' : `${TF[S.id].voice ? 'Audio: ' + esc(TF[S.id].voice) + '. ' : ''}Reading carries on to the end of the surah, also with the screen locked. Speed follows the 1× / 1.25× / 1.5× setting.</p>`}`;
     if (keepK) syncPlaying();
